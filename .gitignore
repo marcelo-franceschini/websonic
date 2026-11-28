@@ -1,6 +1,7 @@
 # Compilacao e builds
 target/
 dist/
+/site/pkg/
 
 # ROMs e formatos de cartucho
 *.bin
