@@ -26,7 +26,7 @@ Execução parcial. A guarda da ROM falha mesmo na árvore sem o experimento wid
 
 O PR #7, com modos de arquivos congelados, fica fora da pilha, baseado em #6.
 
-Nenhum foi fundido. A CI dos PRs #3 a #8 passou na última consulta; a do #9 ainda estava em andamento.
+Nenhum foi fundido. A CI dos PRs foi reiniciada após atualizações; confira os resultados mais recentes no GitHub.
 
 ## Provas principais
 
@@ -60,4 +60,4 @@ O PR #7 restaura modos de scripts em caminhos congelados e fica fora da pilha. A
 
 Em X3, `cargo xtask verify-js` passou a usar a lista de `npm test`, com 62 testes aprovados. Também foi preparado `cargo xtask guarda`, que executa as guardas de ROM e síntese separadamente e retorna falha se qualquer uma falhar. Os demais itens de X3 e a medição de tempo continuam pendentes. Um experimento em cópia histórica reverteu apenas a condição de máscara de sprites de `b357d53`; os três hashes divergentes não mudaram. Isso não descarta outras alterações desse commit.
 
-Uma segunda revisão por subagente identificou dois defeitos corrigidos na branch do X3: a ROM informada por caminho relativo agora é resolvida antes de trocar o diretório do subprocesso, e o script arquivado interrompe o fluxo quando `corpus-trace` falha. O PR #6 ainda contém a versão anterior do script; o PR #9 traz a correção e ambos continuam em rascunho.
+Uma segunda revisão por subagente identificou dois defeitos corrigidos na branch do X3: a ROM informada por caminho relativo agora é resolvida antes de trocar o diretório do subprocesso, e o script arquivado interrompe o fluxo quando `corpus-trace` falha. A correção do script foi incorporada ao PR #6 e propagada às branches descendentes; elas continuam em rascunho.
