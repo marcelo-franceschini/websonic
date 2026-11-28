@@ -2,6 +2,30 @@
 
 Documento de acompanhamento do progresso das etapas.
 
+## Decisão provisória DP1 (28/11/2026): host e PR antes do requisitos novo
+
+**Decidido pelo Marcelo.** Até a próxima exportação do requisitos, valem estas exceções ao texto atual:
+
+1. O desenvolvimento e a IA rodam no host do Marcelo, sem Docker nem devcontainer.
+2. A IA cria branches, faz commit, faz push das branches e abre PRs pelo `gh`. Ela nunca faz merge nem push na `main`.
+3. A `main` é protegida no GitHub e só recebe mudanças por PR com a CI verde. Só o Marcelo faz o merge.
+4. A IA executa as sub-etapas em sequência, sozinha, sem parar entre elas e sem pedir aprovação, com PRs empilhados. O `docs/plano-geral.md`, aprovado em 28/11/2026, é a aprovação que o `CLAUDE.md` exige. O ciclo "commit local e parar" vira "PR e seguir". O que trava uma sub-etapa faz a IA pulá-la e registrar, não parar.
+5. A IA lê e executa a ROM e as BIOS, e lê o disassembly (texto e binários) e o código dos emuladores e oráculos, para entender o comportamento e para testar. Isso estende a autorização de 17/11/2026. Nada disso entra no git, e nenhum código de emulador é copiado.
+
+**Escopo:** as sub-etapas sem [R] das etapas X, Y e Z do `docs/plano-geral.md`. Todo o resto do requisitos continua valendo. A próxima exportação precisa trazer estas decisões (decisões 8, 10 e 11 de `docs/pedidos/proposta-revisao-requisitos.md`).
+
+**Plano em execução:** `docs/plano-geral.md`, aprovado em 28/11/2026, com PRs empilhados e as recomendações pendentes aceitas.
+
+**X0, parte do Marcelo (28/11/2026):** hooks religados (`chmod +x hooks/pre-commit hooks/pre-push hooks/instalar.sh`; `git hook run pre-commit` recusa commit na `main`, como deve). Proteção da `main` ligada no GitHub: PR obrigatório, job `verificar` obrigatório, valendo também para administradores, sem force push e sem apagar a branch. A mudança de modo dos hooks ainda falta versionar, no PR do X0.
+
+| Sub-etapa | Estado |
+| --- | --- |
+| X0 | Parcial: hooks versionados; demais scripts e provas pendentes |
+| X1 a X7 | Não iniciadas |
+| X8 a X15 | Esperam o Portão R |
+| Y0 a Y5 | Não iniciadas |
+| Z1 a Z8 | Não iniciadas (o Z7 espera o Portão P) |
+
 ## Evolução do frontend, redesign de UI e qualidade de código (22/11/2026)
 
 Registro completo com evidências em `docs/conhecimento/frontend.md`.
