@@ -21,7 +21,8 @@ Documento de acompanhamento do progresso das etapas.
 | Sub-etapa | Estado |
 | --- | --- |
 | X0 | Parcial: hooks versionados; demais scripts e provas pendentes |
-| X1 a X7 | Não iniciadas |
+| X1 | Documentos preparados; widescreen arquivado em branch própria |
+| X2 a X7 | Não iniciadas |
 | X8 a X15 | Esperam o Portão R |
 | Y0 a Y5 | Não iniciadas |
 | Z1 a Z8 | Não iniciadas (o Z7 espera o Portão P) |
