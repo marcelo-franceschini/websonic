@@ -6,7 +6,7 @@ Revisão crítica de todo o workspace, do site, dos hooks, da CI e da documenta�
 
 **Leituras.** `docs/requisitos.md` inteiro, `docs/estado.md`, `docs/arquitetura.md`, o índice da base e os tópicos `recomp.md` e `sintese.md`. Código lido por amostragem dirigida: `core` (memória, `abertura/mod.rs`, `desenho.rs`, cobertura), `console`, `web`, `video` (renderizador e camadas), `audio` (cabeçalho do FM), `audio-saida`, `recomp`, `xtask`, site, hooks e CI.
 
-**Limites.** A decisão L1 está inativa, então a ROM e os binários do disassembly não foram lidos. Os 22 testes que pedem a ROM (`#[ignore]`) não rodaram. As medidas de alocação por quadro e de tempo do Wasm não foram refeitas: valem as do `docs/estado.md`. Não consultei código de emuladores nem de oráculos. O caminho o antigo diretório de disassembly do contêiner não existe no host; li uma única rotina `.asm` (`DrawBG_RowForBGIndex`, em `$SONIC1_EXT_DIR/disasm-texto/_inc/Level Drawing (REV01).asm`) para conferir o achado E2. Nada dela foi copiado.
+**Limites.** A decisão L1 está inativa, então a ROM e os binários do disassembly não foram lidos. Os 22 testes que pedem a ROM (`#[ignore]`) não rodaram. As medidas de alocação por quadro e de tempo do Wasm não foram refeitas: valem as do `docs/estado.md`. Não consultei código de emuladores nem de oráculos. O antigo diretório de disassembly do contêiner não existe no host; li uma única rotina `.asm` (`DrawBG_RowForBGIndex`, em `$SONIC1_EXT_DIR/disasm-texto/_inc/Level Drawing (REV01).asm`) para conferir o achado E2. Nada dela foi copiado.
 
 **Comandos e resultados (host, Rust 1.100.0 do Arch).**
 
@@ -319,6 +319,6 @@ A ordem ataca primeiro o que protege a ROM e a fidelidade, depois os ganhos ráp
 5. **L1 (S3).** Ativar agora, com os patches de `docs/pedidos/`, ou suspender a leitura da ROM até lá?
 6. **Entrada no título (D2, D3).** O atalho de A, B e C como Start e o cancelamento de direções opostas devem ficar no modo fiel?
 7. **Origem do FM (PR1).** Vale conferir, fora desta sessão, se as tabelas e a estrutura de `fm.rs` vieram do corpo do `ym3438.c`.
-8. **Disassembly em texto.** O caminho o antigo diretório de disassembly do contêiner não existe no host. A pasta certa é `$SONIC1_EXT_DIR/disasm-texto`?
+8. **Disassembly em texto.** O antigo diretório de disassembly do contêiner não existe no host. A pasta certa é `$SONIC1_EXT_DIR/disasm-texto`?
 
 Nenhuma dúvida de hardware desta revisão precisou de código de emulador.
