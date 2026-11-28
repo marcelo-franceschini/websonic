@@ -10,7 +10,7 @@ Registro dos três formatos, de onde veio cada afirmação e o que está provado
 | Enigma | Mapas de plano, **blocos de 16x16 de cada zona**, layouts da special stage (`SS_1` a `SS_6`), telas (título, Sega, nomes japoneses) | `EniDec` | Comentários dos pontos de chamada (`LevelLayoutLoad`, special stage, `sonic.asm`) |
 | Kosinski | **Blocos de 256x256**, flores do final, o **programa do Z80** (`DACDriver`, descomprimido na RAM do Z80) | `KosDec` | Comentários dos pontos de chamada (`LevelLayoutLoad`, `DACDriverLoad`) |
 
-Respostas às perguntas do plano: Q2 (16x16 é Enigma e 256x256 é Kosinski; special stage é Enigma) saiu dos comentários dos pontos de chamada. Q3 (registradores): `KosDec` recebe a0 origem e a1 destino; `EniDec` recebe d0 tile inicial somado a cada palavra, a0 e a1; `NemDec` só a0; `NemDecToRAM` a0 e a1 destino, conforme `crates/teste-nucleo/rotinas/NemDecToRAM.txt`. O runner também inicializa a4 com o destino, portanto essa chamada isolada não distingue por si só os dois registradores. `EniDec` e `NemDecToRAM` restauram o registrador de destino ao sair (movem), então o tamanho da saída não vem do registrador.
+Respostas às perguntas do plano: Q2 (16x16 é Enigma e 256x256 é Kosinski; special stage é Enigma) saiu dos comentários dos pontos de chamada. Q3 (registradores): `KosDec` recebe a0 origem e a1 destino; `EniDec` recebe d0 tile inicial somado a cada palavra, a0 e a1; `NemDec` só a0; `NemDecToRAM` tem a0 como origem e o metadado `crates/teste-nucleo/rotinas/NemDecToRAM.txt` declara a1 como destino. O runner inicializa a1 e a4 com o mesmo destino, e o teste sintético usa uma rotina falsa que escreve por a4. Essas evidências não distinguem qual registrador a rotina real usa como destino. `EniDec` restaura o registrador de destino ao sair (movem), então o tamanho da saída não vem desse registrador.
 
 ## Especificação dos formatos (Q1)
 
@@ -50,7 +50,7 @@ O que **não** está confirmado em fonte primária: o valor 1 do terceiro byte n
 
 ## Limites
 
-Os compressores de teste e os descompressores foram escritos pela mesma sessão. Um mal-entendido do formato pode estar nos dois. Só o relatório contra o oráculo (ROM real, pelo Marcelo) fecha a fidelidade.
+Os compressores de teste e os descompressores foram escritos pela mesma sessão. Um mal-entendido do formato pode estar nos dois. O relatório contra o oráculo (ROM real, pelo Marcelo) sustenta a fidelidade apenas nos casos executados e nas propriedades comparadas.
 
 ## Prova com a ROM real (06/11/2026, Marcelo): 185 de 185 IGUAL (primeira rodada 184)
 
