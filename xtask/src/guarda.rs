@@ -62,8 +62,8 @@ mod testes {
     #[test]
     fn exige_rom_existente() {
         assert!(caminho_rom(None, None).is_err());
-        let ausente = std::env::temp_dir().join("websonic-guarda-arquivo-inexistente");
-        assert!(caminho_rom(Some(ausente.into_os_string()), None).is_err());
+        let diretorio = std::env::temp_dir();
+        assert!(caminho_rom(Some(diretorio.into_os_string()), None).is_err());
     }
 
     #[test]
