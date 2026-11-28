@@ -4,10 +4,11 @@ Execução parcial. A guarda da ROM falha mesmo na árvore sem o experimento wid
 
 | Sub-etapa | Estado |
 | --- | --- |
-| X0 | Parcial. Hooks e DP1 no PR #3, em rascunho. Outros scripts ainda não foram restaurados. |
+| X0 | Parcial. Hooks e DP1 no PR #3; outros scripts no PR congelado #7. Ambos em rascunho. |
 | X1 | Parcial. Widescreen salvo na branch `arquivo/widescreen-2026-11` e documentos no PR #4, em rascunho. Guardas não passaram. |
 | X2 | Comparação e cópia parciais; árvore interna preservada |
-| X3 a X7 | Não executadas |
+| X3 | Parcial: comando de guardas no PR #9 |
+| X4 a X7 | Não executadas |
 | Y0 | Lista dos 51 itens no PR #5, rascunho |
 | Y1 | Parcial no PR #6, rascunho |
 | Y2 a Y5, Z1 a Z6 e Z8 | Não executadas |
@@ -20,8 +21,12 @@ Execução parcial. A guarda da ROM falha mesmo na árvore sem o experimento wid
 2. #4, X1, rascunho, base X0.
 3. #5, Y0, rascunho, base X1.
 4. #6, Y1 parcial, rascunho, base Y0.
+5. #8, X2 parcial, rascunho, base Y1.
+6. #9, X3 parcial, rascunho, base X2.
 
-Nenhum foi fundido. A CI dos PRs #3 a #5 passou; a CI do #6 segue em andamento.
+O PR #7, com modos de arquivos congelados, fica fora da pilha, baseado em #6.
+
+Nenhum foi fundido. A CI dos PRs #3 a #6 passou na última consulta; os demais ainda precisam de conferência.
 
 ## Provas principais
 
@@ -41,13 +46,13 @@ A cópia interna de `sonic1-ext` tem 16 GB e não foi apagada. A comparação e 
 
 ## Continuação: revisão documental e investigação das guardas
 
-Os PRs #5 e #6 estão abertos em rascunho. O PR #5 concilia os 51 itens de revisão, com cinco opcionais separados. O PR #6 atualiza parte da documentação do mapa de rótulos. Ambos são rascunhos, empilhados sobre o PR #4. A revisão independente ainda não foi feita.
+Os PRs #5 e #6 estão abertos em rascunho. O PR #5 concilia os 51 itens de revisão, com cinco opcionais separados. O PR #6 atualiza parte da documentação do mapa de rótulos e protege o inventário contra uma pasta sem traces. Ambos são rascunhos, empilhados sobre o PR #4. A revisão independente ainda não foi feita.
 
 Com a mesma ROM de referência, a guarda de ROM passou nos três casos no commit `4892d3b`, que gravou os hashes atuais. No primeiro pai de `b357d53`, o caso `boot-demos` teve a imagem e a RAM esperadas, mas áudio `8726471934731676846`, esperado `11918490079474580056`. No próprio `b357d53`, a imagem foi `1740665505036093994`, esperada `3602774700354957449`, e RAM e áudio também divergiram. A imagem desse commit coincide com a imagem da main atual. Isso localiza a mudança de imagem nesse commit, mas não identifica a linha responsável nem prova qual saída é fiel ao oráculo.
 
 A guarda de síntese executada separadamente na árvore atual falhou no primeiro caso: amostras nativas de FM e PSG obtidas `(15842317775862371111, 15814880765758448781)`, esperadas `(9611194752363540245, 13742046299173440974)`. Os testes posteriores não rodaram por causa da primeira falha. Nenhum hash esperado foi alterado.
 
-Na comparação do X2, SHA-1 confirmou 70.098 arquivos iguais, 1.147 arquivos ausentes da cópia externa e nenhum par diferente, sem incluir `ocultos/` nessa varredura. Os 1.147 ausentes, seis arquivos de `ocultos/` e quatro links simbólicos foram copiados sem sobrescrever para `importado-da-copia-interna/`; os 1.153 arquivos foram conferidos por SHA-1 e os quatro links por destino. Há 16.643 arquivos com mais de um hard link e 318 diretórios vazios, nove deles ausentes na pasta externa. A cópia interna foi preservada porque a equivalência de estrutura ainda não foi estabelecida. A comparação inicial por rsync não substitui a prova SHA-1.
+Na comparação do X2, SHA-1 confirmou 70.098 arquivos iguais, 1.147 arquivos ausentes da cópia externa e nenhum par diferente, sem incluir `ocultos/` nessa varredura. Os 1.147 ausentes, seis arquivos de `ocultos/` e quatro links simbólicos foram copiados sem sobrescrever para `importado-da-copia-interna/`; os 1.153 arquivos foram conferidos por SHA-1 e os quatro links por destino. Há 16.643 arquivos com mais de um hard link e 318 diretórios vazios, nove deles ausentes na pasta externa. A cópia interna foi preservada após a rejeição automática do comando de remoção; a preservação adicional dos hard links é descrita abaixo. A comparação inicial por rsync não substitui a prova SHA-1.
 
 Uma revisão independente por subagente encontrou um erro no relato anterior da guarda, corrigido acima: na main divergiram imagem, RAM e áudio. Ela também apontou pendências de atualização deste relatório. A revisão não executou testes e não substitui a sessão nova de revisão formal.
 
