@@ -25,7 +25,8 @@ Documento de acompanhamento do progresso das etapas.
 | X2 a X7 | Não iniciadas |
 | X8 a X15 | Esperam o Portão R |
 | Y0 | Conciliação documental preparada |
-| Y1 a Y5 | Não iniciadas |
+| Y1 | Parcial: R1.01 atualizado; demais itens pendentes |
+| Y2 a Y5 | Não iniciadas |
 | Z1 a Z8 | Não iniciadas (o Z7 espera o Portão P) |
 
 ## Evolução do frontend, redesign de UI e qualidade de código (22/11/2026)
