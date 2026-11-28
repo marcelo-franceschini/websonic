@@ -26,7 +26,7 @@ Execução parcial. A guarda da ROM falha mesmo na árvore sem o experimento wid
 
 O PR #7, com modos de arquivos congelados, fica fora da pilha, baseado em #6.
 
-Nenhum foi fundido. A CI dos PRs #3 a #6 passou na última consulta; os demais ainda precisam de conferência.
+Nenhum foi fundido. A CI dos PRs #3 a #8 passou na última consulta; a do #9 ainda estava em andamento.
 
 ## Provas principais
 
@@ -58,6 +58,6 @@ Uma revisão independente por subagente encontrou um erro no relato anterior da 
 
 O PR #7 restaura modos de scripts em caminhos congelados e fica fora da pilha. A comparação detalhada do X2 está em `docs/relatorios/comparacao-copia-externa.md`. Os 8.295 grupos de hard links e os 318 diretórios vazios foram preservados em cópias externas e conferidos. A revisão automática rejeitou o comando de remoção da cópia interna; ela continua intacta.
 
-Em X3 foi preparado `cargo xtask guarda`, que executa as guardas de ROM e síntese separadamente e retorna falha se qualquer uma falhar. Os demais itens de X3 e a medição de tempo continuam pendentes. Um experimento em cópia histórica reverteu apenas a condição de máscara de sprites de `b357d53`; os três hashes divergentes não mudaram. Isso não descarta outras alterações desse commit.
+Em X3, `cargo xtask verify-js` passou a usar a lista de `npm test`, com 62 testes aprovados. Também foi preparado `cargo xtask guarda`, que executa as guardas de ROM e síntese separadamente e retorna falha se qualquer uma falhar. Os demais itens de X3 e a medição de tempo continuam pendentes. Um experimento em cópia histórica reverteu apenas a condição de máscara de sprites de `b357d53`; os três hashes divergentes não mudaram. Isso não descarta outras alterações desse commit.
 
 Uma segunda revisão por subagente identificou dois defeitos corrigidos na branch do X3: a ROM informada por caminho relativo agora é resolvida antes de trocar o diretório do subprocesso, e o script arquivado interrompe o fluxo quando `corpus-trace` falha. O PR #6 ainda contém a versão anterior do script; o PR #9 traz a correção e ambos continuam em rascunho.
