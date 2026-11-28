@@ -18,7 +18,8 @@ fn caminho_rom(
     if !caminho.is_file() {
         return Err(format!("ROM não encontrada: {}", caminho.display()));
     }
-    Ok(caminho)
+    std::fs::canonicalize(&caminho)
+        .map_err(|e| format!("não foi possível resolver {}: {e}", caminho.display()))
 }
 
 pub fn executar() -> Result<(), String> {
@@ -72,6 +73,16 @@ mod testes {
         assert_eq!(
             caminho_rom(Some(atual.clone().into_os_string()), None).unwrap(),
             atual
+        );
+    }
+
+    #[test]
+    fn caminho_relativo_e_resolvido_antes_de_trocar_diretorio() {
+        let relativo = PathBuf::from("Cargo.toml");
+        let esperado = std::fs::canonicalize(&relativo).unwrap();
+        assert_eq!(
+            caminho_rom(Some(relativo.into_os_string()), None).unwrap(),
+            esperado
         );
     }
 }

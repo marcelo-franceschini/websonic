@@ -26,8 +26,14 @@ echo "=== PERFIL (so as linhas em que modo, zona, ato ou demo mudam) ==="
 
 echo "=== CORPUS-TRACE ==="
 cd "$repo"
-cargo fidelidade corpus-trace --rom "$rom" --oraculo "$bin" \
-    --rotulos refs/rotulos.txt --saida "$traces" --manter-trace | tee "$traces/resumo.tsv"
+if cargo fidelidade corpus-trace --rom "$rom" --oraculo "$bin" \
+    --rotulos refs/rotulos.txt --saida "$traces" --manter-trace > "$traces/resumo.tsv"; then
+    cat "$traces/resumo.tsv"
+else
+    cat "$traces/resumo.tsv"
+    echo "Erro: corpus-trace falhou; inventario nao gerado." >&2
+    exit 1
+fi
 
 echo "=== INVENTARIO ==="
 cargo run -q -p xtask -- inventario --traces "$traces"
