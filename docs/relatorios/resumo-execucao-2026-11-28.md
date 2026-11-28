@@ -52,3 +52,5 @@ Na comparação do X2, SHA-1 confirmou 70.098 arquivos iguais, 1.147 arquivos au
 Uma revisão independente por subagente encontrou um erro no relato anterior da guarda, corrigido acima: na main divergiram imagem, RAM e áudio. Ela também apontou pendências de atualização deste relatório. A revisão não executou testes e não substitui a sessão nova de revisão formal.
 
 O PR #7 restaura modos de scripts em caminhos congelados e fica fora da pilha. A comparação detalhada do X2 está em `docs/relatorios/comparacao-copia-externa.md`. Os 8.295 grupos de hard links e os 318 diretórios vazios foram preservados em cópias externas e conferidos. A revisão automática rejeitou o comando de remoção da cópia interna; ela continua intacta.
+
+Em X3 foi preparado `cargo xtask guarda`, que executa as guardas de ROM e síntese separadamente e retorna falha se qualquer uma falhar. Os demais itens de X3 e a medição de tempo continuam pendentes. Um experimento em cópia histórica reverteu apenas a condição de máscara de sprites de `b357d53`; os três hashes divergentes não mudaram. Isso não descarta outras alterações desse commit.

@@ -4,6 +4,7 @@
 //! - `verify-js`: executa a suite de testes unitarios do frontend em Node.js.
 //! - `bench`: monta o site, confere o tamanho do `.wasm` e roda testes de desempenho nativos e JS.
 //! - `anti-rom`: procura ROM no repositorio (extensao, tamanho e hash).
+//! - `guarda`: executa as guardas de comportamento com a ROM do jogador.
 //! - `rotulos`: gera `refs/rotulos.txt` (so o Marcelo roda; ver `rotulos.rs`).
 //! - `video-estado` e `video-comparar`: renderizador contra o oraculo (ver `video.rs`).
 //! - `inventario`: inventario de hardware a partir dos traces (ver `inventario.rs`).
@@ -27,6 +28,7 @@ mod bugs_conhecidos;
 mod corpus;
 mod descompressao;
 mod gpu_comparar;
+mod guarda;
 mod ids_som;
 mod inventario;
 mod inventario_memoria;
@@ -66,6 +68,7 @@ fn main() -> ExitCode {
         Some("bench") => bench::benchmark(),
         Some("gpu-comparar") => gpu_comparar::executar(&resto()),
         Some("anti-rom") => anti_rom::executar(),
+        Some("guarda") => guarda::executar(),
         Some("rotulos") => rotulos::executar(&resto()),
         Some("descompressao-relatorio") => descompressao::executar(&resto()),
         Some("corpus-meta") => corpus::escrever_meta(&resto()),
@@ -82,7 +85,7 @@ fn main() -> ExitCode {
         Some("ids-som") => ids_som::executar(&resto()),
         _ => {
             eprintln!(
-                "uso: cargo xtask <site|verify-js|bench|anti-rom|rotulos|descompressao-relatorio|corpus-meta|tas|inventario|inventario-memoria|inventario-68000|inventario-barramento|inventario-interrupcoes|inventario-som|ids-som|bugs-conhecidos|video-estado|video-comparar>"
+                "uso: cargo xtask <site|verify-js|bench|anti-rom|guarda|rotulos|descompressao-relatorio|corpus-meta|tas|inventario|inventario-memoria|inventario-68000|inventario-barramento|inventario-interrupcoes|inventario-som|ids-som|bugs-conhecidos|video-estado|video-comparar>"
             );
             return ExitCode::from(2);
         }
