@@ -10,6 +10,7 @@
 - [descompressao.md](descompressao.md): formatos Nemesis, Enigma e Kosinski, fontes, código, manifesto e como o oráculo mede a saída.
 - [esqueleto.md](esqueleto.md): workspace Rust, lints do núcleo, crate `rom`, site e `cargo xtask`, com evidência.
 - [hooks.md](hooks.md): hooks do git, regras de bloqueio da ROM, ativação, limites e testes.
+- [contrato-apresentacao.md](contrato-apresentacao.md): saída fiel da CPU em 9 bits, fronteira de apresentação e limites das propostas de realce.
 - [video.md](video.md): o que o Sonic 1 usa da VDP, regra de renderizacao e de tempo do oraculo, provas e desempenho do renderizador.
 - [oraculos.md](oraculos.md): segundo oraculo (Genesis Plus GX) e as diferencas D1a, D1b e D1c, com a decisao.
 - [oraculo.md](oraculo.md): oráculo (jgenesis modificado), formato do trace e dos eventos, mapa de rótulos, com evidência.
