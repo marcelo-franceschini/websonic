@@ -38,3 +38,49 @@ fn fila_do_dispositivo_permanece_estavel_no_ritmo_ntsc() {
         assert!(iniciada);
     }
 }
+
+#[test]
+fn controle_conduz_fila_acima_e_abaixo_do_alvo() {
+    const TAXA: usize = 48_000;
+    const ALVO: usize = TAXA / 60 * 3;
+    const CONSUMO: usize = TAXA / 60;
+    const RELOGIO: usize = 53_693_175;
+
+    for inicial in [ALVO - CONSUMO, ALVO + CONSUMO] {
+        let mut misturador = MisturadorSaida::novo(TAXA as f64);
+        let mut fila = inicial;
+        let mut fm_anterior = 0;
+        let mut psg_anterior = 0;
+        let mut fila_apos_100 = 0;
+
+        for quadro in 1..=900 {
+            misturador.definir_ocupacao_externa(fila);
+            let fm_total = quadro * RELOGIO / (60 * 1008);
+            let psg_total = quadro * RELOGIO / (60 * 240);
+            let fm = vec![(0, 0); fm_total - fm_anterior];
+            let psg = vec![0xffff; psg_total - psg_anterior];
+            fm_anterior = fm_total;
+            psg_anterior = psg_total;
+            misturador.alimentar_quadro_compacto(&fm, &psg);
+            let produzidos = misturador.ocupacao_buffer();
+            let mut saida = vec![0.0; produzidos * 2];
+            misturador.extrair_bloco_worklet(&mut saida);
+            fila += produzidos;
+            assert!(fila >= CONSUMO, "falta de áudio no quadro {quadro}");
+            fila -= CONSUMO;
+            if quadro == 100 {
+                fila_apos_100 = fila;
+            }
+        }
+
+        if inicial < ALVO {
+            assert!(fila_apos_100 > inicial, "fila baixa não aumentou");
+        } else {
+            assert!(fila_apos_100 < inicial, "fila alta não diminuiu");
+        }
+        assert!(
+            fila.abs_diff(ALVO) < CONSUMO / 2,
+            "fila inicial {inicial}, fila final {fila}, alvo {ALVO}"
+        );
+    }
+}
