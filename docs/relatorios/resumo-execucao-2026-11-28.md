@@ -32,3 +32,11 @@ O commit local da branch de arquivo foi refeito antes do push porque a troca a p
 ## Puladas e pendências
 
 A cópia interna de `sonic1-ext` tem 16 GB e não foi apagada. A comparação exigida pelo X2 não foi feita. A guarda de imagem precisa ser investigada antes de se afirmar que a main tem os hashes esperados. O problema do anti-ROM em referências internas locais precisa de uma solução que preserve os dados. Falta executar as demais sub-etapas, concluir X0 e X1, acompanhar a CI e fazer a revisão independente.
+
+## Continuação: revisão documental e investigação das guardas
+
+O PR #5 concilia os 51 itens de revisão, com cinco opcionais separados. O PR #6 atualiza parte da documentação do mapa de rótulos. Ambos são rascunhos, empilhados sobre o PR #4. A revisão independente ainda não foi feita.
+
+Com a mesma ROM de referência, a guarda de ROM passou nos três casos no commit `4892d3b`, que gravou os hashes atuais. No primeiro pai de `b357d53`, o caso `boot-demos` teve a imagem e a RAM esperadas, mas áudio `8726471934731676846`, esperado `11918490079474580056`. No próprio `b357d53`, a imagem foi `1740665505036093994`, esperada `3602774700354957449`, e RAM e áudio também divergiram. A imagem desse commit coincide com a imagem da main atual. Isso localiza a mudança de imagem nesse commit, mas não identifica a linha responsável nem prova qual saída é fiel ao oráculo.
+
+A guarda de síntese executada separadamente na árvore atual falhou no primeiro caso: amostras nativas de FM e PSG obtidas `(15842317775862371111, 15814880765758448781)`, esperadas `(9611194752363540245, 13742046299173440974)`. Os testes posteriores não rodaram por causa da primeira falha. Nenhum hash esperado foi alterado.
