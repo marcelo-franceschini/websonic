@@ -22,7 +22,8 @@ Documento de acompanhamento do progresso das etapas.
 | --- | --- |
 | X0 | Parcial: hooks versionados; demais scripts e provas pendentes |
 | X1 | Documentos preparados; widescreen arquivado em branch própria |
-| X2 a X7 | Não iniciadas |
+| X2 | Parcial: cópias verificadas; remoção interna bloqueada pela revisão automática |
+| X3 a X7 | Não iniciadas |
 | X8 a X15 | Esperam o Portão R |
 | Y0 | Conciliação documental preparada |
 | Y1 | Parcial: R1.01 e R2.01 em revisão; demais itens pendentes |
