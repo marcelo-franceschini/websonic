@@ -242,3 +242,97 @@ fn escritas_fora_de_ordem_sao_ordenadas_pelo_mclk() {
     assert_eq!(fm1, fm2);
     assert_eq!(psg1, psg2);
 }
+
+#[test]
+fn modo_compacto_equivale_estritamente_ao_modo_completo() {
+    let mut rng = Rng(0x514E_5445_534F_4D31);
+    let mut sint_completo = Sintetizador::novo();
+    let mut sint_compacto = Sintetizador::novo();
+
+    // Cronograma aleatorio de escritas em 30 quadros NTSC (~0.5 segundo)
+    let mclk_total = 30u64.wrapping_mul(MCLK_POR_QUADRO_NTSC);
+    let mut escritas = Vec::new();
+    let mut mclk_cur = 0u64;
+
+    while mclk_cur < mclk_total {
+        mclk_cur = mclk_cur.wrapping_add(rng.ate(3000).wrapping_add(50));
+        if mclk_cur >= mclk_total {
+            break;
+        }
+        let chip = if rng.ate(2) == 0 { Chip::Fm } else { Chip::Psg };
+        let porta = u32::try_from(rng.ate(4)).unwrap();
+        let valor = u8::try_from(rng.ate(256)).unwrap();
+        escritas.push(EscritaSom {
+            mclk: mclk_cur,
+            chip,
+            porta,
+            valor,
+        });
+    }
+
+    sint_completo.agendar_lote(&escritas);
+    sint_compacto.agendar_lote(&escritas);
+
+    let mut fm_completo = Vec::new();
+    let mut psg_completo = Vec::new();
+    let mut fm_compacto = Vec::new();
+    let mut psg_compacto = Vec::new();
+
+    // Avanco quadro a quadro, simulando o laco de jogo do console e web
+    for quadro in 1..=30u64 {
+        let mclk_alvo = quadro.wrapping_mul(MCLK_POR_QUADRO_NTSC);
+        sint_completo.avancar_ate(mclk_alvo, &mut fm_completo, &mut psg_completo);
+        sint_compacto.avancar_ate_compacto(mclk_alvo, &mut fm_compacto, &mut psg_compacto);
+
+        assert_eq!(
+            fm_completo.len(),
+            fm_compacto.len(),
+            "Quadro {quadro}: contagens de amostras de FM diferem"
+        );
+        assert_eq!(
+            psg_completo.len(),
+            psg_compacto.len(),
+            "Quadro {quadro}: contagens de amostras de PSG diferem"
+        );
+    }
+
+    // Compara cada amostra de saida
+    for (i, (c, k)) in fm_completo.iter().zip(fm_compacto.iter()).enumerate() {
+        assert_eq!(
+            c.misturado, *k,
+            "Amostra FM {i}: saida misturada diverge entre modo completo e compacto"
+        );
+    }
+
+    for (i, (c, k)) in psg_completo.iter().zip(psg_compacto.iter()).enumerate() {
+        assert_eq!(
+            c.empacotado, *k,
+            "Amostra PSG {i}: saida empacotada diverge entre modo completo e compacto"
+        );
+    }
+
+    // Confere paridade total dos estados internos dos chips apos os 30 quadros
+    assert_eq!(sint_completo.mclk(), sint_compacto.mclk());
+    assert_eq!(
+        sint_completo.fm().saida_misturada(),
+        sint_compacto.fm().saida_misturada()
+    );
+    assert_eq!(
+        sint_completo.fm().diag_fase(),
+        sint_compacto.fm().diag_fase()
+    );
+    assert_eq!(
+        sint_completo.fm().diag_saida_op(),
+        sint_compacto.fm().diag_saida_op()
+    );
+    assert_eq!(
+        sint_completo.fm().diag_saida_canal(),
+        sint_compacto.fm().diag_saida_canal()
+    );
+    assert_eq!(sint_completo.fm().diag_eg(), sint_compacto.fm().diag_eg());
+    assert_eq!(
+        sint_completo.psg().saida_empacotada(),
+        sint_compacto.psg().saida_empacotada()
+    );
+    assert_eq!(sint_completo.psg().saida(), sint_compacto.psg().saida());
+}
