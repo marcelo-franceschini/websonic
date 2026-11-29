@@ -29,10 +29,10 @@ Documento de acompanhamento do progresso das etapas.
 | X6 | Concluído: crate experimental recomp removido |
 | X8 a X15 | Esperam o Portão R |
 | Y0 | Concluído: conciliação dos 51 itens das etapas 0 a 8 |
-| Y1 | Parcial: Y1-a integrado com teste de segurança de texto em site/tests/texto-app.test.mjs |
+| Y1 | Parcial: Y1-a integrado (teste de segurança de texto em site/tests/texto-app.test.mjs); R1.01 atualizado com tabela de estado e evidência de R1 a R13 em docs/conhecimento/oraculo.md |
 | Y2 | Parcial: Y2-a integrado (R3.03); R4.01 integrado (xtask/src/video.rs); R5.04 integrado com equivalência NemDec e NemDecToRAM em crates/teste-descompressao/tests/rotinas_vdp.rs |
-| Y3 | Parcial: Y3-a integrado com levantamento R6.04 em docs/relatorios/revisao-R6-04.md |
-| Y4 | Parcial: Y4-a e Y4-b integrados (R8.04); R8.07 com testes de propriedades em crates/audio/tests/propriedades.rs (FM 9 bits, PSG 0..15, determinismo e reset em 2M ciclos); demais itens R8 pendentes |
+| Y3 | Parcial: Y3-a integrado com levantamento R6.04 em docs/relatorios/revisao-R6-04.md; testes de BK-0282 a BK-0284 e assimetria de StopSFX adicionados em crates/teste-som/tests/driver.rs |
+| Y4 | Parcial: Y4-a e Y4-b integrados (R8.04); R8.07 com testes de propriedades em crates/audio/tests/propriedades.rs (FM 9 bits, PSG 0..15, determinismo e reset em 2M ciclos) e equivalência do modo compacto em crates/audio/tests/sintetizador.rs; demais itens R8 pendentes |
 | Y5 | Parcial: Y5-a integrado com inventário de 26 patches em docs/relatorios/inventario-patches-revisoes.md |
 | Z7 | Parcial: Z7-doc integrado com contrato em docs/conhecimento/apresentacao.md |
 | Z1 a Z6, Z8 | Bloqueados: dependem do desbloqueio do núcleo e resolução de G0 |

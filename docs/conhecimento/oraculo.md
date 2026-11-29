@@ -117,20 +117,20 @@ Escopo: só o que a Etapa 1 mudou (commits 5da0d46, d88331b, c188a83). Não reau
 
 Classe de cada ponto: BLOQUEIA, BACKLOG ou DESCARTADO.
 
-| # | O que olhar | Onde | Classe proposta |
-| --- | --- | --- | --- |
-| R1 | Mapa de rótulos com base errada (ver acima) | `refs/rotulos.txt`, `xtask/src/rotulos.rs` | BLOQUEIA a Etapa 2 (corrigido no item 2.0) |
-| R2 | Os patches só observam: nenhuma lógica de emulação alterada | `oracle/patches/0001-*.patch` contra `386db855` | revisar; BLOQUEIA se achar mudança de emulação |
-| R3 | Todos os testes do oráculo usam ROM sintética; a ROM real só passou na prova de determinismo | `oracle/runner/src/*.rs` | BACKLOG: provas da Etapa 2 usam a ROM real |
-| R4 | Tempo de um evento é o do início da instrução (V5) | seção "Limites" acima | BACKLOG: decide o nível 2 (Etapa 15) |
-| R5 | Estado inicial em zero; console real é indefinido | seção "Limites" | BACKLOG: o segundo oráculo mostra se importa |
-| R6 | Sem evento de DMA, só as escritas de controle da VDP | seção "Limites" | BACKLOG |
-| R7 | Sem acesso à memória por contexto (interrupção ou laço principal) | `oracle/` | BACKLOG para a Etapa 2: o inventário de memória compartilhada precisa disso (item 2.6) |
-| R8 | `cargo test --target wasm32-wasip1 -p sonic1-fidelidade` nunca rodou | seção "Limites" | BACKLOG: rodar na imagem, antes da Etapa 5 |
-| R9 | O trace não tem extensão bloqueada: `.s1t` não está no `.gitignore`, em `hooks/lib.sh` nem no `xtask`; só o limite de 262144 bytes protege | `.gitignore`, `hooks/lib.sh`, `xtask/src/anti_rom.rs` | BLOQUEIA a gravação de traces em `corpus/` ou perto do repositório; patch pronto no plano da Etapa 2 |
-| R10 | `crates/fidelidade` é MIT e `oracle/` é GPLv3: conferir que nada GPL entrou em `fidelidade` | `crates/fidelidade/Cargo.toml` | revisar |
-| R11 | Comparador acusa divergência plantada em cada categoria | `cargo test -p sonic1-fidelidade` (19 testes) | provado; só reler |
-| R12 | O oráculo foi construído no host (V1), não na imagem | seção V1 | BACKLOG |
-| R13 | `oracle/` fica congelado e a Etapa 2 precisa mudá-lo (estados a intervalos, acesso à memória, gravador) | managed-settings | pedidos de patch para o Marcelo, listados no plano |
+| # | O que olhar | Onde | Classe proposta | Estado e evidência |
+| --- | --- | --- | --- | --- |
+| R1 | Mapa de rótulos com base errada (ver acima) | `refs/rotulos.txt`, `xtask/src/rotulos.rs` | BLOQUEIA a Etapa 2 (corrigido no item 2.0) | Resolvido (`de1f9f9`, `a229fcd`, `12555c0`; `cargo test -p xtask rotulos`: 7 testes) |
+| R2 | Os patches só observam: nenhuma lógica de emulação alterada | `oracle/patches/0001-*.patch` contra `386db855` | revisar; BLOQUEIA se achar mudança de emulação | Sem evidência de revisão independente registrada após Etapa 1 |
+| R3 | Todos os testes do oráculo usam ROM sintética; a ROM real só passou na prova de determinismo | `oracle/runner/src/*.rs` | BACKLOG: provas da Etapa 2 usam a ROM real | Atendido na Etapa 2 (`9a9d80c`, corpus com ROM real) |
+| R4 | Tempo de um evento é o do início da instrução (V5) | seção "Limites" acima | BACKLOG: decide o nível 2 (Etapa 15) | Backlog (Etapa 15) |
+| R5 | Estado inicial em zero; console real é indefinido | seção "Limites" | BACKLOG: o segundo oráculo mostra se importa | Backlog (ver `docs/conhecimento/oraculos.md`) |
+| R6 | Sem evento de DMA, só as escritas de controle da VDP | seção "Limites" | BACKLOG | Backlog |
+| R7 | Sem acesso à memória por contexto (interrupção ou laço principal) | `oracle/` | BACKLOG para a Etapa 2: o inventário de memória compartilhada precisa disso (item 2.6) | Atendido na Etapa 2 (`9a9d80c`) |
+| R8 | `cargo test --target wasm32-wasip1 -p sonic1-fidelidade` nunca rodou | seção "Limites" | BACKLOG: rodar na imagem, antes da Etapa 5 | Pendente em ambiente com `wasmtime` (sem evidência de execução) |
+| R9 | O trace não tem extensão bloqueada: `.s1t` não está no `.gitignore`, em `hooks/lib.sh` nem no `xtask`; só o limite de 262144 bytes protege | `.gitignore`, `hooks/lib.sh`, `xtask/src/anti_rom.rs` | BLOQUEIA a gravação de traces em `corpus/` ou perto do repositório; patch pronto no plano da Etapa 2 | Resolvido (`.gitignore:30`, `hooks/lib.sh`, `xtask/src/anti_rom.rs`) |
+| R10 | `crates/fidelidade` é MIT e `oracle/` é GPLv3: conferir que nada GPL entrou em `fidelidade` | `crates/fidelidade/Cargo.toml` | revisar | Conferido: `license.workspace = true` em `crates/fidelidade/Cargo.toml` |
+| R11 | Comparador acusa divergência plantada em cada categoria | `cargo test -p sonic1-fidelidade` (19 testes) | provado; só reler | Provado (`cargo test -p sonic1-fidelidade`: 19 testes passando) |
+| R12 | O oráculo foi construído no host (V1), não na imagem | seção V1 | BACKLOG | Superado pela DP1 (`docs/estado.md`: execução no host) |
+| R13 | `oracle/` fica congelado e a Etapa 2 precisa mudá-lo (estados a intervalos, acesso à memória, gravador) | managed-settings | pedidos de patch para o Marcelo, listados no plano | Atendido na Etapa 2 (`9a9d80c`) |
 
 Provas que já têm comando e resultado e não se repetem: determinismo com a ROM real (acima), 13 testes do oráculo, 19 do comparador, ROM montada idêntica.
