@@ -32,7 +32,7 @@ Documento de acompanhamento do progresso das etapas.
 | Y1 | Parcial: Y1-a integrado com teste de segurança de texto em site/tests/texto-app.test.mjs |
 | Y2 | Parcial: Y2-a integrado com revisão R3.03 em docs/conhecimento/descompressao.md |
 | Y3 | Parcial: Y3-a integrado com levantamento R6.04 em docs/relatorios/revisao-R6-04.md |
-| Y4 | Parcial: Y4-a e Y4-b integrados com testes de ocupacao e convergencia (R8.04); demais itens R8 (R8.01 a R8.03 e R8.05 a R8.12) pendentes |
+| Y4 | Parcial: Y4-a e Y4-b integrados (R8.04); R8.07 com testes de propriedades em crates/audio/tests/propriedades.rs (FM 9 bits, PSG 0..15, determinismo e reset em 2M ciclos); demais itens R8 pendentes |
 | Y5 | Parcial: Y5-a integrado com inventário de 26 patches em docs/relatorios/inventario-patches-revisoes.md |
 | Z7 | Parcial: Z7-doc integrado com contrato em docs/conhecimento/apresentacao.md |
 | Z1 a Z6, Z8 | Bloqueados: dependem do desbloqueio do núcleo e resolução de G0 |
