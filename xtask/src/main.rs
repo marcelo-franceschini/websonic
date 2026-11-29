@@ -3,7 +3,9 @@
 //! - `site`: monta o site em `dist/` com Wasm SIMD, `wasm-opt` (se instalado), PWA e cache busting.
 //! - `verify-js`: executa a suite de testes unitarios do frontend em Node.js.
 //! - `bench`: monta o site, confere o tamanho do `.wasm` e roda testes de desempenho nativos e JS.
+//! - `cobertura-descomp`: roda os testes de cobertura dos descompressores com features ativadas.
 //! - `anti-rom`: procura ROM no repositorio (extensao, tamanho e hash).
+//! - `guarda`: executa as guardas de comportamento com a ROM do jogador.
 //! - `rotulos`: gera `refs/rotulos.txt` (so o Marcelo roda; ver `rotulos.rs`).
 //! - `video-estado` e `video-comparar`: renderizador contra o oraculo (ver `video.rs`).
 //! - `inventario`: inventario de hardware a partir dos traces (ver `inventario.rs`).
@@ -27,6 +29,7 @@ mod bugs_conhecidos;
 mod corpus;
 mod descompressao;
 mod gpu_comparar;
+mod guarda;
 mod ids_som;
 mod inventario;
 mod inventario_memoria;
@@ -57,6 +60,20 @@ fn rodar(cmd: &mut Command) -> Result<(), String> {
     }
 }
 
+/// Roda os testes de cobertura dos descompressores com features ativadas.
+fn cobertura_descomp() -> Result<(), String> {
+    let raiz = raiz();
+    rodar(Command::new("cargo").current_dir(&raiz).args([
+        "test",
+        "-p",
+        "sonic1-teste-descompressao",
+        "--features",
+        "cobertura,mutacao",
+        "--test",
+        "cobertura",
+    ]))
+}
+
 fn main() -> ExitCode {
     let comando = std::env::args().nth(1);
     let resto = || std::env::args().skip(2).collect::<Vec<_>>();
@@ -64,8 +81,10 @@ fn main() -> ExitCode {
         Some("site") => site::montar(),
         Some("verify-js") => bench::verificar_js(),
         Some("bench") => bench::benchmark(),
+        Some("cobertura-descomp") => cobertura_descomp(),
         Some("gpu-comparar") => gpu_comparar::executar(&resto()),
         Some("anti-rom") => anti_rom::executar(),
+        Some("guarda") => guarda::executar(),
         Some("rotulos") => rotulos::executar(&resto()),
         Some("descompressao-relatorio") => descompressao::executar(&resto()),
         Some("corpus-meta") => corpus::escrever_meta(&resto()),
@@ -82,7 +101,7 @@ fn main() -> ExitCode {
         Some("ids-som") => ids_som::executar(&resto()),
         _ => {
             eprintln!(
-                "uso: cargo xtask <site|verify-js|bench|anti-rom|rotulos|descompressao-relatorio|corpus-meta|tas|inventario|inventario-memoria|inventario-68000|inventario-barramento|inventario-interrupcoes|inventario-som|ids-som|bugs-conhecidos|video-estado|video-comparar>"
+                "uso: cargo xtask <site|verify-js|bench|cobertura-descomp|anti-rom|guarda|rotulos|descompressao-relatorio|corpus-meta|tas|inventario|inventario-memoria|inventario-68000|inventario-barramento|inventario-interrupcoes|inventario-som|ids-som|bugs-conhecidos|video-estado|video-comparar>"
             );
             return ExitCode::from(2);
         }

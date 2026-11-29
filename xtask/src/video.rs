@@ -14,6 +14,7 @@
 use sonic1_fidelidade::hash::{em_hex, sha1};
 use sonic1_fidelidade::{Categoria, Leitor, Quadro as QuadroDoTrace, Tipo};
 use sonic1_formato_video as fv;
+use sonic1_video::portas::Avisos;
 use sonic1_video::renderizador::{Escrita, Renderizador};
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -118,7 +119,72 @@ pub fn estado(args: &[String]) -> Result<(), String> {
         None => println!("video-estado: IGUAL em {total} quadros"),
         Some((q, c)) => println!("video-estado: DIFERE no quadro {q}, categoria {c}"),
     }
-    Ok(())
+    let diferenca = primeira.map(|(q, c)| format!("quadro {q}, categoria {c}"));
+    conferir(diferenca.as_deref(), &r.vdp().avisos)
+}
+
+/// Confere o resultado da comparação e os avisos de recursos fora do inventário.
+/// Devolve `Ok(())` se não houver diferença e nenhum aviso fora do inventário (`dma_sem_dados` não conta).
+/// Devolve `Err(...)` descrevendo a diferença e/ou os campos com avisos.
+pub fn conferir(primeira_diferenca: Option<&str>, avisos: &Avisos) -> Result<(), String> {
+    let tem_diferenca = primeira_diferenca.is_some();
+    let tem_avisos = avisos.total() > 0;
+
+    if !tem_diferenca && !tem_avisos {
+        return Ok(());
+    }
+
+    let mut partes = Vec::new();
+    if let Some(dif) = primeira_diferenca {
+        partes.push(format!("diferença: {dif}"));
+    }
+
+    if tem_avisos {
+        let mut campos = Vec::new();
+        if avisos.janela > 0 {
+            campos.push(format!("janela={}", avisos.janela));
+        }
+        if avisos.vram128 > 0 {
+            campos.push(format!("vram128={}", avisos.vram128));
+        }
+        if avisos.h32 > 0 {
+            campos.push(format!("h32={}", avisos.h32));
+        }
+        if avisos.v30 > 0 {
+            campos.push(format!("v30={}", avisos.v30));
+        }
+        if avisos.entrelacado > 0 {
+            campos.push(format!("entrelacado={}", avisos.entrelacado));
+        }
+        if avisos.sombra_realce > 0 {
+            campos.push(format!("sombra_realce={}", avisos.sombra_realce));
+        }
+        if avisos.dma_copia > 0 {
+            campos.push(format!("dma_copia={}", avisos.dma_copia));
+        }
+        if avisos.dma_preenchimento_fora_da_vram > 0 {
+            campos.push(format!(
+                "dma_preenchimento_fora_da_vram={}",
+                avisos.dma_preenchimento_fora_da_vram
+            ));
+        }
+        if avisos.dados_em_bytes > 0 {
+            campos.push(format!("dados_em_bytes={}", avisos.dados_em_bytes));
+        }
+        if avisos.modo4 > 0 {
+            campos.push(format!("modo4={}", avisos.modo4));
+        }
+        if avisos.coluna_esquerda > 0 {
+            campos.push(format!("coluna_esquerda={}", avisos.coluna_esquerda));
+        }
+        partes.push(format!(
+            "avisos fora do inventário (total={}): {}",
+            avisos.total(),
+            campos.join(", ")
+        ));
+    }
+
+    Err(partes.join("; "))
 }
 
 /// Primeiro ponto diferente entre duas imagens de mesmo tamanho: (x, y, quantidade de pontos).
@@ -262,7 +328,8 @@ pub fn comparar(args: &[String]) -> Result<(), String> {
     if let Some(saida) = opcao(args, "--saida") {
         std::fs::write(saida, format!("{relatorio}{resumo}\n")).map_err(|e| e.to_string())?;
     }
-    Ok(())
+    let diferenca = primeiro.map(|q| format!("quadro {q} ({iguais} de {total} quadros iguais)"));
+    conferir(diferenca.as_deref(), &r.vdp().avisos)
 }
 
 /// Para o primeiro quadro que difere: regenera a imagem do oráculo e imprime a linha e a coluna
@@ -350,5 +417,41 @@ mod testes {
         assert_eq!(primeiro_ponto_diferente(&a, &b, 3), Some((1, 1, 2)));
         b[0] = 9;
         assert_eq!(primeiro_ponto_diferente(&a, &b, 3), Some((0, 0, 3)));
+    }
+
+    #[test]
+    fn conferir_igual_sem_aviso_da_ok() {
+        let avisos = Avisos::default();
+        assert_eq!(conferir(None, &avisos), Ok(()));
+
+        // dma_sem_dados não conta como recurso fora do inventário
+        let com_dma = Avisos {
+            dma_sem_dados: 15,
+            ..Default::default()
+        };
+        assert_eq!(conferir(None, &com_dma), Ok(()));
+    }
+
+    #[test]
+    fn conferir_diferenca_da_err() {
+        let avisos = Avisos::default();
+        let resultado = conferir(Some("quadro 42, categoria vram"), &avisos);
+        assert!(resultado.is_err());
+        let erro = resultado.unwrap_err();
+        assert!(erro.contains("quadro 42"));
+        assert!(erro.contains("categoria vram"));
+    }
+
+    #[test]
+    fn conferir_aviso_de_janela_da_err_e_cita_campo() {
+        let avisos = Avisos {
+            janela: 4,
+            ..Default::default()
+        };
+        let resultado = conferir(None, &avisos);
+        assert!(resultado.is_err());
+        let erro = resultado.unwrap_err();
+        assert!(erro.contains("janela"));
+        assert!(erro.contains("janela=4"));
     }
 }

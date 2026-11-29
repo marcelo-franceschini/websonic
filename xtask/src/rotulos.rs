@@ -8,8 +8,8 @@
 //! O formato esperado da tabela (assembler AS, secao "Symbol Table"): celulas `NOME : VALOR T`
 //! separadas por `|`, com `*` antes do nome se o simbolo nao foi usado. O valor e decimal, ou
 //! hexadecimal com prefixo `$` ou `0x`. A base dos numeros sem prefixo vem de `--base`.
-//! Este formato ainda nao foi conferido contra uma listagem real: a primeira execucao do
-//! Marcelo prova ou corrige.
+//! A montagem real confirmou a base 16 e a extensao de sinal da RAM; veja
+//! `docs/conhecimento/descompressao.md`, prova da etapa 3.
 //!
 //! Uso:
 //! `cargo xtask rotulos --entrada LISTAGEM --fontes DIR_ASM --saida refs/rotulos.txt [--base 10|16]`

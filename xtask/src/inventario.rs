@@ -292,6 +292,9 @@ pub fn executar(args: &[String]) -> Result<(), String> {
         })
         .collect();
     arquivos.sort();
+    if arquivos.is_empty() {
+        return Err(format!("nenhum trace .a.s1t encontrado em {dir}"));
+    }
     let mut inv = Inventario::default();
     let mut casos = Vec::new();
     for p in &arquivos {
@@ -342,6 +345,24 @@ pub fn filtro(md: &str) -> Result<(), String> {
 mod testes {
     use super::*;
     use sonic1_fidelidade::{Cabecalho, Categoria, Escritor, Evento, Origem, Quadro};
+
+    #[test]
+    fn sem_traces_preserva_inventario_existente() {
+        let dir =
+            std::env::temp_dir().join(format!("sonic1-inventario-vazio-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let saida = dir.join("inventario.md");
+        std::fs::write(&saida, "preservar").unwrap();
+        let args = vec![
+            "--traces".to_owned(),
+            dir.to_string_lossy().into_owned(),
+            "--saida".to_owned(),
+            saida.to_string_lossy().into_owned(),
+        ];
+        assert!(executar(&args).is_err());
+        assert_eq!(std::fs::read_to_string(&saida).unwrap(), "preservar");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     fn ev(seq: u32, tipo: Tipo, a: u32, b: u32, c: u32, d: u32) -> Evento {
         Evento {

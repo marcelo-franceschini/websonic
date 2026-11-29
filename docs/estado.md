@@ -2,6 +2,41 @@
 
 Documento de acompanhamento do progresso das etapas.
 
+## Decisão provisória DP1 (28/11/2026): host e PR antes do requisitos novo
+
+**Decidido pelo Marcelo.** Até a próxima exportação do requisitos, valem estas exceções ao texto atual:
+
+1. O desenvolvimento e a IA rodam no host do Marcelo, sem Docker nem devcontainer.
+2. A IA cria branches, faz commit, faz push das branches e abre PRs pelo `gh`. Ela nunca faz merge nem push na `main`.
+3. A `main` é protegida no GitHub e só recebe mudanças por PR com a CI verde. Só o Marcelo faz o merge.
+4. A IA executa as sub-etapas em sequência, sozinha, sem parar entre elas e sem pedir aprovação, com PRs empilhados. O `docs/plano-geral.md`, aprovado em 28/11/2026, é a aprovação que o `CLAUDE.md` exige. O ciclo "commit local e parar" vira "PR e seguir". O que trava uma sub-etapa faz a IA pulá-la e registrar, não parar.
+5. A IA lê e executa a ROM e as BIOS, e lê o disassembly (texto e binários) e o código dos emuladores e oráculos, para entender o comportamento e para testar. Isso estende a autorização de 17/11/2026. Nada disso entra no git, e nenhum código de emulador é copiado.
+
+**Escopo:** as sub-etapas sem [R] das etapas X, Y e Z do `docs/plano-geral.md`. Todo o resto do requisitos continua valendo. A próxima exportação precisa trazer estas decisões (decisões 8, 10 e 11 de `docs/pedidos/proposta-revisao-requisitos.md`).
+
+**Plano em execução:** `docs/plano-geral.md`, aprovado em 28/11/2026, com PRs empilhados e as recomendações pendentes aceitas.
+
+**X0, parte do Marcelo (28/11/2026):** hooks religados (`chmod +x hooks/pre-commit hooks/pre-push hooks/instalar.sh`; `git hook run pre-commit` recusa commit na `main`, como deve). Proteção da `main` ligada no GitHub: PR obrigatório, job `verificar` obrigatório, valendo também para administradores, sem force push e sem apagar a branch. A mudança de modo dos hooks ainda falta versionar, no PR do X0.
+
+| Sub-etapa | Estado |
+| --- | --- |
+| G0 | Pendência: commit 2c69a96 (alteração de hashes de guardas) avaliado e reprovado por ausência de prova de fidelidade contra o oráculo e divergência com a guarda Wasm; bloqueante para núcleo, console e vídeo |
+| X0 | Concluído: hooks executáveis versionados e site/pkg/ no .gitignore |
+| X1 | Concluído: widescreen arquivado em arquivo/widescreen-2026-11 e relatórios integrados |
+| X2 | Concluído: cópia interna removida, comparação com cópia externa validada e checa-core OK |
+| X3 | Concluído: opt-level = 1 nos crates pesados, leitor comum de .s1in e lista JS unificada |
+| X4 a X5, X7 | Bloqueados: alterações em núcleo, console e vídeo proibidas até prova e resolução de G0 |
+| X6 | Concluído: crate experimental recomp removido |
+| X8 a X15 | Esperam o Portão R |
+| Y0 | Concluído: conciliação dos 51 itens das etapas 0 a 8 |
+| Y1 | Parcial: Y1-a integrado (teste de segurança de texto em site/tests/texto-app.test.mjs); R1.01 atualizado com tabela de estado e evidência de R1 a R13 em docs/conhecimento/oraculo.md |
+| Y2 | Parcial: Y2-a integrado (R3.03); R4.01 integrado (xtask/src/video.rs); R5.04 integrado com equivalência NemDec e NemDecToRAM em crates/teste-descompressao/tests/rotinas_vdp.rs |
+| Y3 | Parcial: Y3-a integrado com levantamento R6.04 em docs/relatorios/revisao-R6-04.md; testes de BK-0282 a BK-0284 e assimetria de StopSFX adicionados em crates/teste-som/tests/driver.rs |
+| Y4 | Parcial: Y4-a e Y4-b integrados (R8.04); R8.07 com testes de propriedades em crates/audio/tests/propriedades.rs (FM 9 bits, PSG 0..15, determinismo e reset em 2M ciclos) e equivalência do modo compacto em crates/audio/tests/sintetizador.rs; demais itens R8 pendentes |
+| Y5 | Parcial: Y5-a integrado com inventário de 26 patches em docs/relatorios/inventario-patches-revisoes.md |
+| Z7 | Parcial: Z7-doc integrado com contrato em docs/conhecimento/apresentacao.md |
+| Z1 a Z6, Z8 | Bloqueados: dependem do desbloqueio do núcleo e resolução de G0 |
+
 ## Evolução do frontend, redesign de UI e qualidade de código (22/11/2026)
 
 Registro completo com evidências em `docs/conhecimento/frontend.md`.

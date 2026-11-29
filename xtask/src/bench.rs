@@ -9,23 +9,7 @@ const LIMITE_WASM_BYTES: u64 = 1_500_000;
 /// Roda a suite unitaria do frontend com `node --test`.
 pub fn verificar_js() -> Result<(), String> {
     let raiz = raiz();
-    rodar(Command::new("node").current_dir(&raiz).args([
-        "--test",
-        "site/tests/relogio.test.mjs",
-        "site/tests/ritmo-60hz.test.mjs",
-        "site/tests/audio-worklet.test.cjs",
-        "site/tests/audio-worklet-carga.test.cjs",
-        "site/tests/audio-worklet-canal.test.cjs",
-        "site/tests/entrada.test.mjs",
-        "site/tests/saves.test.mjs",
-        "site/tests/save-ui.test.mjs",
-        "site/tests/buffers.test.mjs",
-        "site/tests/hud.test.mjs",
-        "site/tests/video.test.mjs",
-        "site/tests/audio.test.mjs",
-        "site/tests/preferencias.test.mjs",
-        "site/tests/server.test.mjs",
-    ]))
+    rodar(Command::new("npm").current_dir(&raiz).arg("test"))
 }
 
 /// Monta o site em release Wasm, confere o orcamento de tamanho do `.wasm` e roda benchmarks nativos.

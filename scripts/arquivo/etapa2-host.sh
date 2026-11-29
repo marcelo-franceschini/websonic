@@ -4,7 +4,7 @@
 # Uso: sh scripts/etapa2-host.sh "$HOME/sonic1-ext/rom/Sonic The Hedgehog (W) (REV01) [!].gen"
 set -eu
 rom=${1:?uso: etapa2-host.sh ROM}
-repo=$(cd "$(dirname "$0")/.." && pwd -P)
+repo=$(cd "$(dirname "$0")/../.." && pwd -P)
 ext=${SONIC1_EXT_DIR:-$HOME/sonic1-ext}
 traces=$ext/privado/traces
 mkdir -p "$traces"
@@ -26,8 +26,14 @@ echo "=== PERFIL (so as linhas em que modo, zona, ato ou demo mudam) ==="
 
 echo "=== CORPUS-TRACE ==="
 cd "$repo"
-cargo fidelidade corpus-trace --rom "$rom" --oraculo "$bin" \
-    --rotulos refs/rotulos.txt --saida "$traces" | tee "$traces/resumo.tsv"
+if cargo fidelidade corpus-trace --rom "$rom" --oraculo "$bin" \
+    --rotulos refs/rotulos.txt --saida "$traces" --manter-trace > "$traces/resumo.tsv"; then
+    cat "$traces/resumo.tsv"
+else
+    cat "$traces/resumo.tsv"
+    echo "Erro: corpus-trace falhou; inventario nao gerado." >&2
+    exit 1
+fi
 
 echo "=== INVENTARIO ==="
 cargo run -q -p xtask -- inventario --traces "$traces"

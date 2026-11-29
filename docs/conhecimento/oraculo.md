@@ -59,15 +59,15 @@ Detalhes de uso:
 - A parada em endereço exige que o PC **chegue** ao endereço. O primeiro passo sempre executa.
 - A linha de comando só imprime hashes, contagens e nomes: `oraculo rodar`, `oraculo comparar`, `oraculo rom-sintetica`.
 
-## Mapa de rótulos e ROM montada (sub-etapa 1.8): ROM provada, mapa com DEFEITO a corrigir
+## Mapa de rótulos e ROM montada: defeito corrigido nas etapas 2 e 3
 
 - `oracle/scripts/monta-disasm.sh` (host, pelo Marcelo). Modo `reconhecer` lista os arquivos que o build cria, só nome e tamanho. Modo `montar ROM LISTAGEM [BASE]` confere o SHA-1 e o MD5 contra `refs/rom-hashes.txt` e imprime `IDENTICA` ou `DIFERENTE`. Se for idêntica, roda `cargo xtask rotulos`.
 - **Prova da ROM (06/11/2026, Marcelo):** `reconhecer` achou `s1built.bin` (524288 bytes) e `sonic.lst` (10221274 bytes). `montar s1built.bin sonic.lst`: SHA-1 `69e102855d4389c3fd1a8f3dc7d193f8eee5fe5b` e MD5 `09dadb5071eb35050067a32462e39c5f`, ambos iguais à referência, com o disassembly no commit `89c0e0e06b51fd9ebac44d988e4a89bd643fd031`. A parte "ROM montada idêntica" do critério da Etapa 1 está provada.
-- **Defeito no mapa (achado em 06/11/2026 pela IA, ao ler `refs/rotulos.txt`, que é só metadado):** o `montar` foi rodado com a base padrão 10. A tabela de símbolos do assembler traz os valores em hexadecimal sem prefixo. Resultado: todo valor lido como decimal, e todo símbolo com letra de A a F no valor foi descartado. Indícios, todos em `refs/rotulos.txt`: `variaveis=2` (esperado centenas), nenhum `v_plc_ptrnemcode`, `v_ram_end` com valor 0, e `GameProgram` com valor 0x12C (300 decimal), quando a tabela traz "300". `EntryPoint` com 0xCE (206 decimal) segue o mesmo padrão. O endereço certo de um rótulo é o número impresso lido em hexadecimal. **Isto é inferência, ainda sem comando que a prove.** A prova é o item 2.0 do plano da Etapa 2: refazer com a base 16 e conferir `variaveis` na casa das centenas e a presença de `v_plc_ptrnemcode`.
-- Efeito: o `refs/rotulos.txt` commitado em c188a83 está errado. Nada consome o arquivo ainda (o oráculo só o usa em `--parar-em`), por isso nenhum teste da Etapa 1 quebrou.
+- **Defeito no mapa (achado em 06/11/2026 pela IA, ao ler `refs/rotulos.txt`, que é só metadado):** o `montar` foi rodado com a base padrão 10. A tabela de símbolos do assembler traz os valores em hexadecimal sem prefixo. Resultado: todo valor lido como decimal, e todo símbolo com letra de A a F no valor foi descartado. Indícios, todos em `refs/rotulos.txt`: `variaveis=2` (esperado centenas), nenhum `v_plc_ptrnemcode`, `v_ram_end` com valor 0, e `GameProgram` com valor 0x12C (300 decimal), quando a tabela traz "300". `EntryPoint` com 0xCE (206 decimal) segue o mesmo padrão. O endereço certo de um rótulo é o número impresso lido em hexadecimal. **Na época era uma inferência.** A prova posterior da etapa 3 confirmou a base 16 e a extensão de sinal, como registrado em `descompressao.md`.
+- Efeito histórico: o mapa de c188a83 estava errado. O parser e o mapa foram refeitos, com base 16 e tratamento da extensão de sinal, nos commits `de1f9f9`, `a229fcd` e `12555c0`. A prova da etapa 3 registrou 947 variáveis e `v_plc_ptrnemcode` presente em `docs/conhecimento/descompressao.md`.
 - `cargo xtask rotulos` (`xtask/src/rotulos.rs`): lê só a seção "Symbol Table" da listagem, extrai nome e valor, classifica (valor de RAM: variável; nome definido como rótulo nos `.asm` de texto: rotina; resto: constante) e grava `refs/rotulos.txt`. A saída passa por `Rotulos::analisar`, que rejeita qualquer linha que não seja metadado. Testes: `cargo test -p xtask` (4 novos, com listagem sintética).
-- Lição: o formato da tabela foi suposto, e o teste sintético repetia a suposição. O parser aceita a base errada sem reclamar. Na Etapa 2, o item 2.0 troca o padrão para 16 e acrescenta uma checagem de sanidade (precisa existir pelo menos um símbolo de RAM e `v_ram_end`).
-- Política dos `.asm` (`/mnt/disasm-texto`): a IA lê só para achar nomes de rótulos. Nunca copia tabelas, código ou comentários. A montagem e a listagem ficam em `$SONIC1_EXT_DIR/privado/montagem`, que não é montada no contêiner.
+- Lição: o formato da tabela foi suposto, e o teste sintético repetia a suposição. O parser aceita a base errada sem reclamar. A correção passou a usar base 16 e uma checagem de sanidade; os testes sintéticos do parser continuam necessários.
+- Política histórica dos `.asm`: na etapa 1 a IA lia apenas nomes de rótulos. A DP1 registra a autorização posterior; conteúdo da ROM e do disassembly não entra no git. A montagem e a listagem ficam na pasta externa.
 
 ## Prova com a ROM real (sub-etapa 1.9): PASSOU (06/11/2026, Marcelo)
 
@@ -117,20 +117,20 @@ Escopo: só o que a Etapa 1 mudou (commits 5da0d46, d88331b, c188a83). Não reau
 
 Classe de cada ponto: BLOQUEIA, BACKLOG ou DESCARTADO.
 
-| # | O que olhar | Onde | Classe proposta |
-| --- | --- | --- | --- |
-| R1 | Mapa de rótulos com base errada (ver acima) | `refs/rotulos.txt`, `xtask/src/rotulos.rs` | BLOQUEIA a Etapa 2 (corrigido no item 2.0) |
-| R2 | Os patches só observam: nenhuma lógica de emulação alterada | `oracle/patches/0001-*.patch` contra `386db855` | revisar; BLOQUEIA se achar mudança de emulação |
-| R3 | Todos os testes do oráculo usam ROM sintética; a ROM real só passou na prova de determinismo | `oracle/runner/src/*.rs` | BACKLOG: provas da Etapa 2 usam a ROM real |
-| R4 | Tempo de um evento é o do início da instrução (V5) | seção "Limites" acima | BACKLOG: decide o nível 2 (Etapa 15) |
-| R5 | Estado inicial em zero; console real é indefinido | seção "Limites" | BACKLOG: o segundo oráculo mostra se importa |
-| R6 | Sem evento de DMA, só as escritas de controle da VDP | seção "Limites" | BACKLOG |
-| R7 | Sem acesso à memória por contexto (interrupção ou laço principal) | `oracle/` | BACKLOG para a Etapa 2: o inventário de memória compartilhada precisa disso (item 2.6) |
-| R8 | `cargo test --target wasm32-wasip1 -p sonic1-fidelidade` nunca rodou | seção "Limites" | BACKLOG: rodar na imagem, antes da Etapa 5 |
-| R9 | O trace não tem extensão bloqueada: `.s1t` não está no `.gitignore`, em `hooks/lib.sh` nem no `xtask`; só o limite de 262144 bytes protege | `.gitignore`, `hooks/lib.sh`, `xtask/src/anti_rom.rs` | BLOQUEIA a gravação de traces em `corpus/` ou perto do repositório; patch pronto no plano da Etapa 2 |
-| R10 | `crates/fidelidade` é MIT e `oracle/` é GPLv3: conferir que nada GPL entrou em `fidelidade` | `crates/fidelidade/Cargo.toml` | revisar |
-| R11 | Comparador acusa divergência plantada em cada categoria | `cargo test -p sonic1-fidelidade` (19 testes) | provado; só reler |
-| R12 | O oráculo foi construído no host (V1), não na imagem | seção V1 | BACKLOG |
-| R13 | `oracle/` fica congelado e a Etapa 2 precisa mudá-lo (estados a intervalos, acesso à memória, gravador) | managed-settings | pedidos de patch para o Marcelo, listados no plano |
+| # | O que olhar | Onde | Classe proposta | Estado e evidência |
+| --- | --- | --- | --- | --- |
+| R1 | Mapa de rótulos com base errada (ver acima) | `refs/rotulos.txt`, `xtask/src/rotulos.rs` | BLOQUEIA a Etapa 2 (corrigido no item 2.0) | Resolvido (`de1f9f9`, `a229fcd`, `12555c0`; `cargo test -p xtask rotulos`: 7 testes) |
+| R2 | Os patches só observam: nenhuma lógica de emulação alterada | `oracle/patches/0001-*.patch` contra `386db855` | revisar; BLOQUEIA se achar mudança de emulação | Sem evidência de revisão independente registrada após Etapa 1 |
+| R3 | Todos os testes do oráculo usam ROM sintética; a ROM real só passou na prova de determinismo | `oracle/runner/src/*.rs` | BACKLOG: provas da Etapa 2 usam a ROM real | Atendido na Etapa 2 (`9a9d80c`, corpus com ROM real) |
+| R4 | Tempo de um evento é o do início da instrução (V5) | seção "Limites" acima | BACKLOG: decide o nível 2 (Etapa 15) | Backlog (Etapa 15) |
+| R5 | Estado inicial em zero; console real é indefinido | seção "Limites" | BACKLOG: o segundo oráculo mostra se importa | Backlog (ver `docs/conhecimento/oraculos.md`) |
+| R6 | Sem evento de DMA, só as escritas de controle da VDP | seção "Limites" | BACKLOG | Backlog |
+| R7 | Sem acesso à memória por contexto (interrupção ou laço principal) | `oracle/` | BACKLOG para a Etapa 2: o inventário de memória compartilhada precisa disso (item 2.6) | Atendido na Etapa 2 (`9a9d80c`) |
+| R8 | `cargo test --target wasm32-wasip1 -p sonic1-fidelidade` nunca rodou | seção "Limites" | BACKLOG: rodar na imagem, antes da Etapa 5 | Pendente em ambiente com `wasmtime` (sem evidência de execução) |
+| R9 | O trace não tem extensão bloqueada: `.s1t` não está no `.gitignore`, em `hooks/lib.sh` nem no `xtask`; só o limite de 262144 bytes protege | `.gitignore`, `hooks/lib.sh`, `xtask/src/anti_rom.rs` | BLOQUEIA a gravação de traces em `corpus/` ou perto do repositório; patch pronto no plano da Etapa 2 | Resolvido (`.gitignore:30`, `hooks/lib.sh`, `xtask/src/anti_rom.rs`) |
+| R10 | `crates/fidelidade` é MIT e `oracle/` é GPLv3: conferir que nada GPL entrou em `fidelidade` | `crates/fidelidade/Cargo.toml` | revisar | Conferido: `license.workspace = true` em `crates/fidelidade/Cargo.toml` |
+| R11 | Comparador acusa divergência plantada em cada categoria | `cargo test -p sonic1-fidelidade` (19 testes) | provado; só reler | Provado (`cargo test -p sonic1-fidelidade`: 19 testes passando) |
+| R12 | O oráculo foi construído no host (V1), não na imagem | seção V1 | BACKLOG | Superado pela DP1 (`docs/estado.md`: execução no host) |
+| R13 | `oracle/` fica congelado e a Etapa 2 precisa mudá-lo (estados a intervalos, acesso à memória, gravador) | managed-settings | pedidos de patch para o Marcelo, listados no plano | Atendido na Etapa 2 (`9a9d80c`) |
 
 Provas que já têm comando e resultado e não se repetem: determinismo com a ROM real (acima), 13 testes do oráculo, 19 do comparador, ROM montada idêntica.

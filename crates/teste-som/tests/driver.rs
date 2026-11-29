@@ -367,3 +367,84 @@ fn dac_livre_nao_conta_espera() {
     assert_eq!(atualizar_com_status_do_dac(&mut m, 0x00), 0);
     assert_eq!(m.avisos().get(&Aviso::EsperaDoSomEstourada), None);
 }
+
+fn poke32(m: &mut Memoria, off: u32, v: u32) {
+    m.escrever(0xFF_F000 + off, Tamanho::Long, v).unwrap();
+}
+
+#[test]
+fn BK_0282_stop_sfx_psg3_nao_confere_especial_tocando() {
+    // Em `StopSFX`, canais $C0/$E0 miram `v_spcsfx_psg3_track` mesmo com ela parada (bit 7 = 0),
+    // deixando `v_music_psg3_track` ainda marcada como sobrescrita (bit 2).
+    let mut m = memoria();
+    poke(&mut m, V_SFX_TRACK_RAM + T_PLAYBACK_CONTROL, 0x80);
+    poke(&mut m, V_SFX_TRACK_RAM + T_VOICE_CONTROL, 0xC0);
+    poke(&mut m, V_MUSIC_PSG3_TRACK + T_PLAYBACK_CONTROL, 0x84);
+    poke(&mut m, V_MUSIC_PSG3_TRACK + T_VOICE_CONTROL, 0xC0);
+    poke(&mut m, V_SPCSFX_PSG3_TRACK + T_PLAYBACK_CONTROL, 0x00);
+
+    Driver::novo(&mut m).stop_sfx();
+
+    assert_eq!(ram(&m, V_SFX_TRACK_RAM + T_PLAYBACK_CONTROL), 0x00);
+    assert_eq!(ram(&m, V_MUSIC_PSG3_TRACK + T_PLAYBACK_CONTROL), 0x84);
+    assert_eq!(ram(&m, V_SPCSFX_PSG3_TRACK + T_PLAYBACK_CONTROL), 0x02);
+}
+
+#[test]
+fn cf_stop_track_psg3_confere_especial_tocando_ao_contrario_de_stop_sfx() {
+    // Assimetria com `StopSFX`: `cfStopTrack` verifica o bit 7 de `v_spcsfx_psg3_track`
+    // e, com ela parada, restaura `v_music_psg3_track` (limpa bit 2, marca bit 1).
+    let mut m = memoria();
+    poke(&mut m, F_VOICE_SELECTOR, 0x80);
+    poke(&mut m, V_SFX_TRACK_RAM + T_PLAYBACK_CONTROL, 0x80);
+    poke(&mut m, V_SFX_TRACK_RAM + T_VOICE_CONTROL, 0xC0);
+    poke(&mut m, V_MUSIC_PSG3_TRACK + T_PLAYBACK_CONTROL, 0x84);
+    poke(&mut m, V_MUSIC_PSG3_TRACK + T_VOICE_CONTROL, 0xC0);
+    poke(&mut m, V_SPCSFX_PSG3_TRACK + T_PLAYBACK_CONTROL, 0x00);
+
+    Driver::novo(&mut m).cf_stop_track(0xFF_F000 + V_SFX_TRACK_RAM);
+
+    assert_eq!(ram(&m, V_MUSIC_PSG3_TRACK + T_PLAYBACK_CONTROL), 0x82);
+    assert_eq!(ram(&m, V_SPCSFX_PSG3_TRACK + T_PLAYBACK_CONTROL), 0x00);
+}
+
+#[test]
+fn BK_0283_stop_sfx_fm4_com_especial_tocando_restaura_especial() {
+    let mut m = memoria();
+    poke32(
+        &mut m,
+        V_SPECIAL_VOICE_PTR,
+        u32::try_from(MUSICA + 0x40).unwrap(),
+    );
+    poke(&mut m, V_SFX_TRACK_RAM + T_PLAYBACK_CONTROL, 0x80);
+    poke(&mut m, V_SFX_TRACK_RAM + T_VOICE_CONTROL, 4);
+    poke(&mut m, V_SPCSFX_FM4_TRACK + T_PLAYBACK_CONTROL, 0x84);
+    poke(&mut m, V_SPCSFX_FM4_TRACK + T_VOICE_CONTROL, 4);
+    poke(&mut m, V_MUSIC_FM4_TRACK + T_PLAYBACK_CONTROL, 0x84);
+
+    Driver::novo(&mut m).stop_sfx();
+
+    assert_eq!(ram(&m, V_SPCSFX_FM4_TRACK + T_PLAYBACK_CONTROL), 0x82);
+    assert_eq!(ram(&m, V_MUSIC_FM4_TRACK + T_PLAYBACK_CONTROL), 0x84);
+}
+
+#[test]
+fn BK_0284_stop_sfx_fm_nao_verifica_se_trilha_bgm_esta_tocando() {
+    // Com a trilha BGM de FM5 parada (bit 7 = 0), `StopSFX` ainda marca bit 1 e envia `set_voice`.
+    const V_MUSIC_FM5_TRACK: u32 = 0x130;
+    let mut m = memoria();
+    poke32(&mut m, V_VOICE_PTR, u32::try_from(MUSICA + 0x40).unwrap());
+    poke(&mut m, V_SFX_TRACK_RAM + T_PLAYBACK_CONTROL, 0x80);
+    poke(&mut m, V_SFX_TRACK_RAM + T_VOICE_CONTROL, 5);
+    poke(&mut m, V_MUSIC_FM5_TRACK + T_PLAYBACK_CONTROL, 0x00);
+    poke(&mut m, V_MUSIC_FM5_TRACK + T_VOICE_CONTROL, 5);
+
+    Driver::novo(&mut m).stop_sfx();
+
+    assert_eq!(ram(&m, V_MUSIC_FM5_TRACK + T_PLAYBACK_CONTROL), 0x02);
+    assert_eq!(
+        ram(&m, V_MUSIC_FM5_TRACK + T_FEEDBACK_ALGO),
+        0x07,
+        "StopSFX executa set_voice mesmo com a trilha BGM parada"
+    );
+}
