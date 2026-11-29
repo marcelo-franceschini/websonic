@@ -20,16 +20,22 @@ Documento de acompanhamento do progresso das etapas.
 
 | Sub-etapa | Estado |
 | --- | --- |
-| X0 | Parcial: hooks versionados; demais scripts e provas pendentes |
-| X1 | Documentos preparados; widescreen arquivado em branch própria |
-| X2 | Parcial: cópias verificadas; remoção interna bloqueada pela revisão automática |
-| X3 | Parcial: comando de guardas preparado; medição e demais itens pendentes |
-| X4 a X7 | Não iniciadas |
+| G0 | Pendência: commit 2c69a96 (alteração de hashes de guardas) avaliado e reprovado por ausência de prova de fidelidade contra o oráculo e divergência com a guarda Wasm; bloqueante para núcleo, console e vídeo |
+| X0 | Concluído: hooks executáveis versionados e site/pkg/ no .gitignore |
+| X1 | Concluído: widescreen arquivado em arquivo/widescreen-2026-11 e relatórios integrados |
+| X2 | Concluído: cópia interna removida, comparação com cópia externa validada e checa-core OK |
+| X3 | Concluído: opt-level = 1 nos crates pesados, leitor comum de .s1in e lista JS unificada |
+| X4 a X5, X7 | Bloqueados: alterações em núcleo, console e vídeo proibidas até prova e resolução de G0 |
+| X6 | Concluído: crate experimental recomp removido |
 | X8 a X15 | Esperam o Portão R |
-| Y0 | Conciliação documental preparada |
-| Y1 | Parcial: R1.01 e R2.01 em revisão; demais itens pendentes |
-| Y2 a Y5 | Não iniciadas |
-| Z1 a Z8 | Não iniciadas (o Z7 espera o Portão P) |
+| Y0 | Concluído: conciliação dos 51 itens das etapas 0 a 8 |
+| Y1 | Parcial: Y1-a integrado com teste de segurança de texto em site/tests/texto-app.test.mjs |
+| Y2 | Parcial: Y2-a integrado com revisão R3.03 em docs/conhecimento/descompressao.md |
+| Y3 | Parcial: Y3-a integrado com levantamento R6.04 em docs/relatorios/revisao-R6-04.md |
+| Y4 | Concluído: Y4-a (ocupação de áudio) e Y4-b (convergência 36.000 quadros em fluxo_real.rs) |
+| Y5 | Parcial: Y5-a integrado com inventário de 26 patches em docs/relatorios/inventario-patches-revisoes.md |
+| Z7 | Parcial: Z7-doc integrado com contrato em docs/conhecimento/apresentacao.md |
+| Z1 a Z6, Z8 | Bloqueados: dependem do desbloqueio do núcleo e resolução de G0 |
 
 ## Evolução do frontend, redesign de UI e qualidade de código (22/11/2026)
 
