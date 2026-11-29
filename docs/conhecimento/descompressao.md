@@ -35,7 +35,7 @@ O que **não** está confirmado em fonte primária: o valor 1 do terceiro byte n
 - `cargo test -p sonic1-teste-descompressao`: 11 passam. Ida e volta dos três formatos (com e sem XOR no Nemesis, três tiles iniciais no Enigma), fronteiras de 16 bits da descrição Kosinski, distância 1 e 8192, cópia longa, vetor manual com contagem 1, erros, Nemesis retomável igual ao inteiro, 3000 entradas aleatórias, todos os prefixos e todo bit invertido de quatro fluxos válidos: nunca pânico, saída dentro do limite, consumo dentro da entrada, determinismo.
 - `cargo clippy --workspace --all-targets -- -D warnings`: sem aviso. `cargo test --workspace`: sem falha.
 - `cargo test -p xtask`: 21 passam (relatório com ROM sintética: `IGUAL`, `DIFERE`, `ERRO`, `AUSENTE`, bloco que passa do próximo rótulo, manifesto ruim; mapa de rótulos na base 16 e trava de sanidade).
-- Oráculo com o patch aplicado numa cópia: 14 testes passam (13 antigos e `descomprimir_chama_a_rotina_certa_e_mede_o_tamanho`, com rotinas falsas de 68000 que provam os registradores de entrada e a medida de tamanho por duplo preenchimento).
+- Oráculo com o patch aplicado numa cópia: 14 testes passam (13 antigos e `descomprimir_chama_a_rotina_certa_e_mede_o_tamanho`, com rotinas falsas de 68000 que demonstram a configuração de registradores pelo runner e a medida de tamanho por duplo preenchimento para rotinas sintéticas).
 - **Não rodado:** `wasm32-wasip1` (o host não tem o alvo, como na Etapa 1) e tudo com a ROM real.
 
 ## Revisão R3.03 (28/11/2026)
@@ -46,7 +46,7 @@ O que **não** está confirmado em fonte primária: o valor 1 do terceiro byte n
 
 ## Como o oráculo mede o "carregado"
 
-`oraculo descomprimir` parte do estado de ligar, põe a origem (rótulo do bloco) e o destino (`$FF0000`) nos registradores, chama a rotina do jogo isolada, e lê a RAM. Como as rotinas restauram o destino, o tamanho vem de duas execuções com a área preenchida de `00` e de `FF`: o que a rotina escreveu é o prefixo em que as duas terminam iguais. Imprime rótulo, formato, tile, endereço, tamanho e SHA-1. Limite: o jogo usa `NemDec` (porta da VDP) e o oráculo chama `NemDecToRAM`; a decodificação é a mesma, só a rotina de escrita da linha muda. Conferir a rotina de escrita da VDP fica no backlog.
+`oraculo descomprimir` parte do estado de ligar, põe a origem (rótulo do bloco) e o destino (`$FF0000`) nos registradores, chama a rotina do jogo isolada, e lê a RAM. O tamanho da saída vem de duas execuções com a área preenchida de `00` e de `FF`: o que a rotina escreveu é o prefixo em que as duas terminam iguais. Imprime rótulo, formato, tile, endereço, tamanho e SHA-1. Limite: o jogo usa `NemDec` (porta da VDP) e o oráculo chama `NemDecToRAM`; a decodificação é a mesma, só a rotina de escrita da linha muda. Conferir a rotina de escrita da VDP fica no backlog.
 
 ## Limites
 
