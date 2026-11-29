@@ -30,7 +30,7 @@ Documento de acompanhamento do progresso das etapas.
 | X8 a X15 | Esperam o Portão R |
 | Y0 | Concluído: conciliação dos 51 itens das etapas 0 a 8 |
 | Y1 | Parcial: Y1-a integrado com teste de segurança de texto em site/tests/texto-app.test.mjs |
-| Y2 | Parcial: Y2-a integrado (R3.03); R4.01 integrado com conferir e código de saída em xtask/src/video.rs |
+| Y2 | Parcial: Y2-a integrado (R3.03); R4.01 integrado (xtask/src/video.rs); R5.04 integrado com equivalência NemDec e NemDecToRAM em crates/teste-descompressao/tests/rotinas_vdp.rs |
 | Y3 | Parcial: Y3-a integrado com levantamento R6.04 em docs/relatorios/revisao-R6-04.md |
 | Y4 | Parcial: Y4-a e Y4-b integrados (R8.04); R8.07 com testes de propriedades em crates/audio/tests/propriedades.rs (FM 9 bits, PSG 0..15, determinismo e reset em 2M ciclos); demais itens R8 pendentes |
 | Y5 | Parcial: Y5-a integrado com inventário de 26 patches em docs/relatorios/inventario-patches-revisoes.md |
