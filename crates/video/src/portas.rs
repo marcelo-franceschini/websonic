@@ -188,6 +188,7 @@ pub struct Vdp {
     /// Palavras que o DMA de memória ainda pode ler, na ordem.
     fila_dma: VecDeque<u16>,
     preenchimento: Option<u16>,
+    preenchimento_iniciado: bool,
     pendentes: Vec<Pendente>,
     pendentes_reserva: Vec<Pendente>,
     /// Quantas vezes a VRAM foi gravada (o renderizador usa para saber se os planos ainda valem).
@@ -228,6 +229,7 @@ impl Vdp {
             dma_latencia: 0,
             fila_dma: VecDeque::with_capacity(1024),
             preenchimento: None,
+            preenchimento_iniciado: false,
             pendentes: Vec::with_capacity(32),
             pendentes_reserva: Vec::with_capacity(32),
             gravacoes_de_vram: 0,
@@ -288,6 +290,7 @@ impl Vdp {
 
     /// Igual a [`Self::escrever_controle`], retornando o índice do registrador alterado (se houver).
     pub(crate) fn escrever_controle_com_reg(&mut self, valor: u16) -> Option<usize> {
+        self.concluir_preenchimento_se_pendente();
         if self.dma_de_memoria() {
             // O DMA trava o barramento: a escrita espera o fim dele.
             self.pendentes.push(Pendente::Controle(valor));
@@ -324,6 +327,7 @@ impl Vdp {
             }
             if self.dma_ativo {
                 self.preenchimento = None;
+                self.preenchimento_iniciado = false;
                 match self.registros.modo_dma() {
                     ModoDma::MemoriaParaVdp => {
                         self.dma_latencia = if self.alvo == Alvo::Vsram { 5 } else { 8 };
@@ -425,6 +429,7 @@ impl Vdp {
     }
 
     fn escrever_palavra_de_dados(&mut self, palavra: u16) {
+        self.concluir_preenchimento_se_pendente();
         if self.dma_de_memoria() {
             self.pendentes.push(Pendente::Dados(palavra));
             return;
@@ -432,8 +437,7 @@ impl Vdp {
         // Todo acesso à porta de dados zera a marca de "segunda palavra".
         self.segunda_palavra = false;
         if self.dma_ativo && self.registros.modo_dma() == ModoDma::PreenchimentoDeVram {
-            self.executar_preenchimento_dma(palavra);
-            return;
+            self.preenchimento_iniciado = true;
         }
         let entrada = EntradaFifo {
             sentido: self.sentido,
@@ -468,49 +472,23 @@ impl Vdp {
         }
     }
 
-    fn executar_preenchimento_dma(&mut self, palavra: u16) {
-        self.esvaziar_fifo();
-        if self.alvo != Alvo::Vram && self.alvo != Alvo::Vram8Bits {
-            self.avisos.dma_preenchimento_fora_da_vram =
-                self.avisos.dma_preenchimento_fora_da_vram.saturating_add(1);
-            self.dma_ativo = false;
+    fn concluir_preenchimento_se_pendente(&mut self) {
+        if !self.preenchimento_iniciado
+            || !self.dma_ativo
+            || self.registros.modo_dma() != ModoDma::PreenchimentoDeVram
+        {
             return;
         }
-        let tabela_sprites = self.registros.tabela_de_sprites();
-        let fim_sprites = tabela_sprites.saturating_add(8 * 80);
-        let incremento = u32::from(self.registros.incremento());
-
-        let a = usize::from(u16::try_from(self.endereco_de_dados & 0xffff).unwrap_or(0));
-        let [hi, lo] = palavra.to_be_bytes();
-        self.gravar_byte_vram(a, hi);
-        self.gravar_byte_vram(a ^ 1, lo);
-        let a0 = self.endereco_de_dados;
-        let a1 = a0 ^ 1;
-        if (a0 & 4) == 0 && a0 >= tabela_sprites && a0 < fim_sprites {
-            self.ao_gravar_vram.push((a0, hi));
-        }
-        if (a1 & 4) == 0 && a1 >= tabela_sprites && a1 < fim_sprites {
-            self.ao_gravar_vram.push((a1, lo));
-        }
-        self.endereco_de_dados = self.endereco_de_dados.wrapping_add(incremento);
-
-        let byte = hi;
-        let total: u32 = if self.dma_comprimento == 0 {
-            0x1_0000
-        } else {
-            u32::from(self.dma_comprimento)
-        };
-        for _ in 0..total {
-            let addr_u32 = (self.endereco_de_dados ^ 1) & 0xffff;
-            let addr = usize::try_from(addr_u32).unwrap_or(0);
-            self.gravar_byte_vram(addr, byte);
-            if (addr_u32 & 4) == 0 && addr_u32 >= tabela_sprites && addr_u32 < fim_sprites {
-                self.ao_gravar_vram.push((addr_u32, byte));
+        while self.dma_ativo && self.registros.modo_dma() == ModoDma::PreenchimentoDeVram {
+            if !self.fifo.is_empty() || !self.fifo_pendentes.is_empty() {
+                self.esvaziar_fifo();
             }
-            self.endereco_de_dados = self.endereco_de_dados.wrapping_add(incremento);
+            if self.preenchimento.is_none() {
+                break;
+            }
+            self.progredir_preenchimento();
         }
-        self.dma_comprimento = 0;
-        self.dma_ativo = false;
+        self.preenchimento_iniciado = false;
         self.preenchimento = None;
     }
 
@@ -628,6 +606,8 @@ impl Vdp {
             return;
         }
         self.dma_ativo = false;
+        self.preenchimento_iniciado = false;
+        self.preenchimento = None;
         // Aplica as escritas que esperaram o fim do DMA.
         self.pendentes_reserva.clear();
         std::mem::swap(&mut self.pendentes, &mut self.pendentes_reserva);
@@ -911,6 +891,23 @@ mod testes {
         // o byte alto em (endereco ^ 1): 1^1=0, 2^1=3, 3^1=2, 4^1=5. O byte 1 mantem o valor
         // da escrita normal e o byte 4 nao e tocado (comportamento do oraculo com incremento 1).
         assert_eq!(&v.vram()[0..7], &[0x5a, 0x00, 0x5a, 0x5a, 0, 0x5a, 0]);
+    }
+
+    #[test]
+    fn preenchimento_de_vram_progride_por_slot_e_conclui_antes_de_nova_escrita() {
+        // Sem escrita subsequente, o preenchimento avanca por slot (nao instantaneamente).
+        let mut v = pronta();
+        v.escrever_controle(0x8F01);
+        for w in [0x9304u16, 0x9400, 0x9780, 0x4000, 0x0080] {
+            v.escrever_controle(w);
+        }
+        v.escrever_dados(0x5a00, 2);
+        assert_eq!(&v.vram()[0..6], &[0, 0, 0, 0, 0, 0]);
+
+        // Uma nova escrita (ex.: 0x8F02 do ClearScreen) conclui o preenchimento com o incremento antigo.
+        v.escrever_controle(0x8F02);
+        assert_eq!(&v.vram()[0..7], &[0x5a, 0x00, 0x5a, 0x5a, 0, 0x5a, 0]);
+        assert_eq!(v.registros.incremento(), 2);
     }
 
     #[test]

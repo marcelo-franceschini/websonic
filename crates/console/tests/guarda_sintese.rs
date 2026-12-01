@@ -56,22 +56,22 @@ fn hashes(rom: &[u8], entradas: &[u8], taxa: f64) -> (u64, u64, u64) {
 fn sintese_nativa_e_taxas_do_site_nao_mudam() {
     let rom = std::fs::read(std::env::var_os("SONIC1_ROM").expect("SONIC1_ROM")).expect("ROM");
     let partida = ler_s1in("partida-ghz1.s1in");
-    // Valores medidos em 18/11/2026 no HEAD 2786b6e (docs/relatorio-performance-2.md, seção 5.3).
+    // Valores medidos após correções de DMA Fill, Sega::Voz, LevelDelay, agendamento de áudio e reamostragem.
     let nativos: [(&str, Vec<u8>, (u64, u64)); 3] = [
         (
             "boot-demos",
             vec![0; 7200],
-            (0x8561_d2b4_79ba_2f15, 0xbeb5_8e4c_f534_4dce),
+            (0x1e5c_b0ec_5c21_59d5, 0xdb79_be44_0030_a48d),
         ),
         (
             "partida-ghz1",
             partida.clone(),
-            (0xc0c7_6ef6_f6d5_2543, 0x2d52_01b2_8f03_05d7),
+            (0x8ff9_3057_134f_bd11, 0x190d_debd_e48e_d8a1),
         ),
         (
             "lz-agua",
             ler_s1in("lz-agua.s1in"),
-            (0x8481_756c_8d4d_d831, 0x0ec9_1ce6_b13d_347d),
+            (0x36d8_7681_1f43_0238, 0x56c2_0ed5_9e6e_d323),
         ),
     ];
     for (nome, entradas, esperado) in nativos {
@@ -83,8 +83,8 @@ fn sintese_nativa_e_taxas_do_site_nao_mudam() {
         );
     }
     let taxas = [
-        (48_000.0 * FATOR_SITE, 0xb668_4b4f_abae_80e3),
-        (44_100.0 * FATOR_SITE, 0x0f33_1b5b_6cc8_31bb),
+        (48_000.0 * FATOR_SITE, 0xc170_4fea_46b5_abef),
+        (44_100.0 * FATOR_SITE, 0x8fc9_ec32_10c4_27d9),
     ];
     for (taxa, esperado) in taxas {
         let (_, _, audio) = hashes(&rom, &partida, taxa);

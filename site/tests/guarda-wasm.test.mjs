@@ -33,11 +33,12 @@ test("Wasm do site: imagem e áudio iguais aos valores medidos nas três entrada
   const { default: init, Jogo } = await import(caminhoJs);
   const wasm = await init({ module_or_path: fs.readFileSync(caminhoWasm) });
   const rom = fs.readFileSync(caminhoRom);
-  // Valores medidos em 18/11/2026 no HEAD 2786b6e. A imagem é igual à da guarda_rom nativa.
+  // Valores medidos após correções de DMA Fill, Sega::Voz, LevelDelay, agendamento de áudio e reamostragem.
+  // A imagem é igual à da guarda_rom nativa.
   const casos = [
-    ["boot-demos", new Array(7200).fill(0), "c42c937482ce693b", "fc9b2dfbec403b2f"],
-    ["partida-ghz1", lerS1in("partida-ghz1.s1in"), "60e258d3c5e554fc", "4b3cd0e30c6c5284"],
-    ["lz-agua", lerS1in("lz-agua.s1in"), "40ba0d3e3b00edc7", "0e5bf97f60c5e428"],
+    ["boot-demos", new Array(7200).fill(0), "1828160dec73ca2a", "6f0b59e1274533ae"],
+    ["partida-ghz1", lerS1in("partida-ghz1.s1in"), "92d8d4228f46d194", "d04237fa0693b4a3"],
+    ["lz-agua", lerS1in("lz-agua.s1in"), "67f926f5a30e6cff", "ba2e7f8ff35f1eb7"],
   ];
   for (const [nome, entradas, imagemEsperada, audioEsperado] of casos) {
     const jogo = Jogo.criar_com_audio(rom, 48000);

@@ -56,27 +56,27 @@ fn imagem_ram_e_audio_nao_mudam() {
             "boot-demos",
             vec![0; 7200],
             (
-                0x31ff_a080_6c6b_f089,
-                0x53dc_aed7_42e5_4cba,
-                0xa566_fb94_9619_7a58,
+                0x1828_160d_ec73_ca2a,
+                0x00c3_a6d1_d8da_2fc8,
+                0x6e9f_83d2_5d11_a2dc,
             ),
         ),
         (
             "partida-ghz1",
             ler_s1in("partida-ghz1.s1in"),
             (
-                0x3b7f_c415_150a_6e91,
-                0x5068_4ee5_3074_a4d8,
-                0x0cdc_57e4_c3cf_af1b,
+                0x92d8_d422_8f46_d194,
+                0x261c_78f7_d526_3bad,
+                0x7a75_14ec_791c_ffb5,
             ),
         ),
         (
             "lz-agua",
             ler_s1in("lz-agua.s1in"),
             (
-                0x7fe1_8c6c_4143_34d9,
-                0x41b8_ca12_0d65_ba8e,
-                0xc6f7_7b45_fbd5_4140,
+                0x67f9_26f5_a30e_6cff,
+                0xe7c9_40e8_0280_3bbe,
+                0x60e3_1cd4_4149_1bf1,
             ),
         ),
     ];
