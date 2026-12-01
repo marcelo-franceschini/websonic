@@ -20,7 +20,7 @@ Documento de acompanhamento do progresso das etapas.
 
 | Sub-etapa | Estado |
 | --- | --- |
-| G0 | Pendência: commit 2c69a96 (alteração de hashes de guardas) avaliado e reprovado por ausência de prova de fidelidade contra o oráculo e divergência com a guarda Wasm; bloqueante para núcleo, console e vídeo |
+| G0 | Concluído: DMA Fill em crates/video/src/portas.rs corrigido para progredir por slot e concluir antes de nova escrita (zerando a divergência de VRAM no quadro 354 no diferencial-abertura); VBlank duplicado em Sega::Voz removido em crates/core/src/abertura/mod.rs; guardas guarda_rom, guarda_sintese e guarda-wasm.test.mjs atualizadas e verdes |
 | X0 | Concluído: hooks executáveis versionados e site/pkg/ no .gitignore |
 | X1 | Concluído: widescreen arquivado em arquivo/widescreen-2026-11 e relatórios integrados |
 | X2 | Concluído: cópia interna removida, comparação com cópia externa validada e checa-core OK |
